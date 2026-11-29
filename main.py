@@ -627,8 +627,9 @@ async def logout(request: Request, user: WebUser):
 
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
-    return templates.TemplateResponse("login.html", {"request": request},
-                                      headers={"Cache-Control": "no-store"})
+    return templates.TemplateResponse(
+        request=request, name="login.html", headers={"Cache-Control": "no-store"},
+    )
 
 
 @app.get("/app", response_class=HTMLResponse)
@@ -647,11 +648,17 @@ async def app_page(request: Request):
 
 @app.get("/analytics", response_class=HTMLResponse)
 async def analytics_page(request: Request):
-    return templates.TemplateResponse("analytics.html", {"request": request,
-                                                          "permissions": permissions_for_user(request.state.web_user.role, request.state.web_user.id),
-                                                          "analytics_contract_version": ANALYTICS_CONTRACT_VERSION},
-                                      headers={"Cache-Control": "private, no-store, max-age=0",
-                                               "Pragma": "no-cache", "Vary": "Cookie"})
+    user = request.state.web_user
+    return templates.TemplateResponse(
+        request=request,
+        name="analytics.html",
+        context={
+            "permissions": permissions_for_user(user.role, user.id),
+            "analytics_contract_version": ANALYTICS_CONTRACT_VERSION,
+        },
+        headers={"Cache-Control": "private, no-store, max-age=0",
+                 "Pragma": "no-cache", "Vary": "Cookie"},
+    )
 
 
 @app.get("/admin/users", response_class=HTMLResponse)
@@ -683,8 +690,9 @@ async def admin_create_user(request: Request, user: WebUser):
 
 @app.get("/access-denied", response_class=HTMLResponse)
 async def access_denied_page(request: Request):
-    return templates.TemplateResponse("access_denied.html", {"request": request},
-                                      headers={"Cache-Control": "no-store"})
+    return templates.TemplateResponse(
+        request=request, name="access_denied.html", headers={"Cache-Control": "no-store"},
+    )
 
 
 # ----------------------------------------------------------------------

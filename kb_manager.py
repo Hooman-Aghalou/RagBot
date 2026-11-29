@@ -237,9 +237,13 @@ def extract_qa_components(content: str) -> dict:
 
 @router.get("/", response_class=HTMLResponse)
 async def serve_kb_page(request: Request):
-    return templates.TemplateResponse("kb_manager.html", {"request": request,
-                                                          "permissions": permissions_for_user(request.state.web_user.role, request.state.web_user.id)},
-                                      headers={"Cache-Control": "no-store"})
+    user = request.state.web_user
+    return templates.TemplateResponse(
+        request=request,
+        name="kb_manager.html",
+        context={"permissions": permissions_for_user(user.role, user.id)},
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @router.get("/api/documents")
