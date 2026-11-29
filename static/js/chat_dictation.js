@@ -25,18 +25,22 @@ class ChatDictation {
     this.status = document.getElementById('dictationStatus');
     this.origin = mic.dataset.asrOrigin;
     this.message = '';
+    this.unavailableReason = '';
     this.ready = false;
     this.operation = null;
     this.healthCheck = null;
     this.lastHealthCheck = -Infinity;
 
-    this.render();
     window.addEventListener('languagechange', () => this.render());
-    if (!this.origin || !window.isSecureContext || !navigator.mediaDevices?.getUserMedia ||
-        !window.MediaRecorder?.isTypeSupported) return;
-
-    this.mimeType = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus',
-      'audio/mp4', 'audio/webm', 'audio/ogg'].find(type => MediaRecorder.isTypeSupported(type));
+    if (this.origin) {
+      if (window.isSecureContext && navigator.mediaDevices?.getUserMedia &&
+          window.MediaRecorder?.isTypeSupported) {
+        this.mimeType = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus',
+          'audio/mp4', 'audio/webm', 'audio/ogg'].find(type => MediaRecorder.isTypeSupported(type));
+      }
+      if (!this.mimeType) this.unavailableReason = 'dictation_browser_unavailable';
+    }
+    this.render();
     if (!this.mimeType) return;
 
     this.mic.addEventListener('click', () => this.start());
@@ -86,6 +90,7 @@ class ChatDictation {
       if (this.healthCheck === controller) {
         this.healthCheck = null;
         this.ready = ready;
+        this.unavailableReason = ready ? '' : 'dictation_service_unavailable';
         this.render();
       }
     }
@@ -118,10 +123,12 @@ class ChatDictation {
     this.mic.setAttribute('aria-busy', String(phase === 'transcribing'));
     this.stopButton.hidden = phase !== 'recording';
     this.cancelButton.hidden = !phase;
-    const label = I18N.t(this.ready ? 'dictation_start' : 'dictation_unavailable');
+    const label = I18N.t(this.chat.isLocked && this.origin ? 'lock_placeholder' :
+      this.ready ? 'dictation_start' : 'dictation_unavailable');
     this.mic.setAttribute('aria-label', label);
     this.mic.title = label;
-    const status = this.message ? I18N.t(this.message) : '';
+    const reason = this.message || (this.chat.isLocked ? '' : this.unavailableReason);
+    const status = reason ? I18N.t(reason) : '';
     if (this.status.textContent !== status) this.status.textContent = status;
   }
 

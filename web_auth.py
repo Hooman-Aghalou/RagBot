@@ -197,6 +197,18 @@ def forbidden_page() -> HTMLResponse:
 
 async def web_auth_middleware(request: Request, call_next, db):
     path = request.url.path
+    if (request.method in {"GET", "HEAD"} and path in {"/", "/app"}
+            and request.scope["scheme"] == "http"
+            and os.getenv("WEB_COOKIE_MODE", "").lower() == "local-http"):
+        # VS Code may open a forwarded port at 127.0.0.1. Use the configured
+        # localhost origin before the browser submits credentials or sets cookies.
+        origin = os.getenv("WEB_PUBLIC_ORIGIN", "")
+        canonical = "http://localhost"
+        if origin == canonical or origin.startswith(canonical + ":"):
+            alias = "127.0.0.1" + origin[len(canonical):]
+            if request.headers.get("host") == alias:
+                return RedirectResponse(origin + path, status_code=303,
+                                        headers={"Cache-Control": "no-store"})
     if not web_route(path, request.method):
         return await call_next(request)
     payload = verify_session(request.cookies.get(SESSION_COOKIE, ""))
