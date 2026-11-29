@@ -107,10 +107,12 @@ class ChatDictation {
   async fetchJson(path, options, timeout, controller, parse = response => response.json()) {
     const timer = setTimeout(() => controller.abort(), timeout);
     try {
-      const response = await ChatDictation.#fetch(this.origin + path, {
+      const localRelay = this.origin === '/';
+      const fetchRequest = localRelay ? window.fetch.bind(window) : ChatDictation.#fetch;
+      const response = await fetchRequest(localRelay ? path : this.origin + path, {
         ...options,
-        mode: 'cors',
-        credentials: 'omit',
+        mode: localRelay ? 'same-origin' : 'cors',
+        credentials: localRelay ? 'same-origin' : 'omit',
         redirect: 'error',
         cache: 'no-store',
         referrerPolicy: 'no-referrer',

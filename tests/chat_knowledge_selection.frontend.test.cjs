@@ -138,8 +138,9 @@ async function harness(dictation) {
     transcribe: async () => response({text: 'پرسش بانکی', audio_duration_sec: 15.3, used_vad: false}),
   };
   const fetch = async (url, options={}) => {
-    if (dictation && mic.dataset.asrOrigin &&
-        (url === mic.dataset.asrOrigin + '/api/asr/health' || url === mic.dataset.asrOrigin + '/api/asr/only')) {
+    const speechOrigin = mic?.dataset.asrOrigin;
+    const speechBase = speechOrigin === '/' ? '' : speechOrigin;
+    if (speechOrigin && (url === speechBase + '/api/asr/health' || url === speechBase + '/api/asr/only')) {
       provider.push({url, options});
       const handler = url.endsWith('/health') ? state.health : state.transcribe;
       return handler(options);
@@ -284,6 +285,20 @@ async function startRecording(h) {
   assert.equal(h.cancel.hidden, false);
   return h.media.recordings.at(-1);
 }
+
+test('loopback ASR uses the chatbot session and CSRF transport', async () => {
+  const h = await harness({origin: '/'});
+  h.select('NegahBoom_FAQ');
+  await startRecording(h);
+  h.stop.click();
+  await tick();
+  const [health, upload] = h.provider;
+  assert.equal(health.url, '/api/asr/health');
+  assert.equal(upload.url, '/api/asr/only');
+  assert.equal(upload.options.credentials, 'same-origin');
+  assert.equal(upload.options.headers.get('X-CSRF-Token'), 'test-only-csrf');
+  assert.equal(h.Chat.textarea.value, 'پرسش بانکی');
+});
 
 test('readiness and composer lock gate recording; Persian text is editable before the ordinary send', async () => {
   const h = await harness({supportedType: 'audio/mp4'});

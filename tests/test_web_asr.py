@@ -8,7 +8,9 @@ from web_asr import browser_asr_origin
     [
         ("", ""),
         ("speech.example.test:9081", ""),
-        (" http://localhost:9081 ", "http://localhost:9081"),
+        (" http://localhost:9081 ", "/"),
+        ("http://127.0.0.1:9081", "/"),
+        ("http://[::1]:9081", "/"),
         ("http://192.0.2.20:9082", "http://192.0.2.20:9082"),
         ("http://[2001:db8::20]:9081", "http://[2001:db8::20]:9081"),
         ("http://speech.example.test:65536", ""),

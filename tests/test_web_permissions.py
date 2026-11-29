@@ -46,6 +46,8 @@ EXPECTED = {
     ('GET', '/api/knowledge-coverage/checks/{run_id}/suggestions'): 'coverage_results_view',
     ('POST', '/api/knowledge-coverage/checks/{run_id}/suggestions/cancel'): 'coverage_run_start',
     ('GET', '/app'): 'chat', ('POST', '/api/query'): 'chat',
+    ('POST', '/api/query/stream'): 'chat',
+    ('GET', '/api/asr/health'): 'chat', ('POST', '/api/asr/only'): 'chat',
     ('GET', '/api/sessions'): 'sessions', ('POST', '/api/sessions'): 'sessions',
     ('GET', '/api/sessions/{session_id}'): 'sessions',
     ('DELETE', '/api/sessions/{session_id}'): 'sessions',

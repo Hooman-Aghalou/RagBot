@@ -70,7 +70,7 @@ from utils.structured_logging import log_event, start_logging
 from frontend_paths import STATIC_DIR, TEMPLATE_DIR
 from versioned_assets import VersionedStaticFiles, asset_integrity, vendor_integrity, versioned_asset
 from analytics_metrics import ANALYTICS_CONTRACT_VERSION, aggregate_analytics
-from web_asr import browser_asr_origin
+from web_asr import browser_asr_origin, router as web_asr_router
 from web_permissions import ROLE_PERMISSIONS, permissions_for, permissions_for_user
 from coverage_check import api as coverage_check_api
 from coverage_check.settings import coverage_enabled as coverage_check_enabled
@@ -532,6 +532,7 @@ app.mount("/static", VersionedStaticFiles(directory=str(STATIC_DIR)), name="stat
 app.include_router(kb_router)
 app.include_router(mobile_router)
 app.include_router(internal_evaluation_router)
+app.include_router(web_asr_router)
 coverage_check_api.mount(app)
 
 

@@ -145,23 +145,24 @@ page for CSP console errors before production rollout.
 
 ## Optional web dictation
 
-Set `ASR_URL` to the ASR address that users' browsers can reach. Include the
-scheme, a hostname or IP address, and any non-default port. The composer adds
-the API paths. Leave `ASR_URL` blank to disable dictation.
+Set `ASR_URL` to the ASR base URL, including the scheme and any non-default
+port. The composer adds the API paths. Leave `ASR_URL` blank to disable
+dictation.
 
-The existing staging ASR service listens on the staging host at port `9081`.
-For an HTTPS chat deployment, use the ASR HTTPS address, such as
-`https://speech.example.test`. If an HTTPS gateway forwards to an internal
-HTTP ASR service, use the gateway's HTTPS address. For local development, an
-ASR service on the same machine as the browser can use
-`http://localhost:9081`.
+For ASR running on the RagBot server, set `ASR_URL=http://127.0.0.1:9081`.
+RagBot relays loopback ASR requests behind the existing browser session and
+CSRF checks. With VS Code or SSH forwarding, forward only the RagBot port.
+Open the forwarded chatbot at `http://localhost:<port>` so the browser allows
+microphone access.
 
-The ASR deployment must allow the RagBot web origin via CORS on
+For a non-loopback `ASR_URL`, the browser connects directly. The ASR deployment
+must allow the RagBot web origin via CORS on
 `GET /api/asr/health` and `POST /api/asr/only`, including error responses.
+For an HTTPS chatbot, give direct ASR connections an HTTPS URL.
 The upload sends the recording as a multipart `file` and uses the returned
 `text`. Health accepts a successful response with no body or a ready JSON
 response.
-Browser requests omit credentials. If the deployment applies a CSP, allow the
+Direct ASR requests omit credentials. If the deployment applies a CSP, allow the
 browser-facing ASR origin in `connect-src`. Microphone access requires a secure
 chat page, such as HTTPS or a supported localhost development origin.
 
