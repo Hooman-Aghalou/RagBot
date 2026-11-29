@@ -179,9 +179,11 @@ async def run(directory, phase, live):
         if live:
             from utils.RagSystem import RAGSystem
             from openai import AsyncOpenAI
+            from utils.vllm_models import configured_model_id
             rag = RAGSystem.__new__(RAGSystem)
             rag._closed = False
-            rag.model_id = '/app/model'
+            rag.model_id = configured_model_id()
+            rag._model_discovery_lock = asyncio.Lock()
             rag._vllm_active = rag._vllm_timeout_total = 0
             rag.client = AsyncOpenAI(base_url=os.environ['VLLM_URL'], api_key='vllm-token-not-needed',
                 max_retries=0, timeout=50)

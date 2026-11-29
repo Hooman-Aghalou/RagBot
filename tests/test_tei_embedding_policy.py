@@ -73,6 +73,17 @@ class TeiEmbeddingPolicyTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertFalse(self.request_json()["inputs"].startswith("Query: "))
 
+    async def test_query_prompt_can_match_a_different_tei_model(self):
+        for prompt_name in ("search_query", ""):
+            with self.subTest(prompt_name=prompt_name):
+                client = TeiEmbeddingClient("http://other-tei.test/prefix/", self.http,
+                                            query_prompt_name=prompt_name)
+                await client.embed_query("سلام")
+                self.assertEqual(str(self.requests[-1].url), "http://other-tei.test/prefix/embed")
+                self.assertEqual(self.request_json().get("prompt_name"), prompt_name or None)
+                await client.embed_documents(["سلام"])
+                self.assertNotIn("prompt_name", self.request_json())
+
     async def test_document_request_is_raw_normalized_batch_in_input_order(self):
         vectors = await self.client.embed_documents(["سند اول", "سند دوم"])
 

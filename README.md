@@ -112,6 +112,12 @@ The app uses `VLLM_URL`, `TEI_EMBED_URL`, and `TEI_RERANK_URL` to locate model s
 For vLLM, set `VLLM_URL` to the OpenAI-compatible base URL ending in `/v1`.
 RagBot discovers and caches the ID when that endpoint advertises one model.
 If it advertises multiple IDs, set `VLLM_MODEL_ID` to the exact ID from `/v1/models`.
+`TEI_EMBED_URL` and `TEI_RERANK_URL` choose the embedding and reranking services.
+For query embeddings, `TEI_QUERY_PROMPT_NAME` defaults to `query`. Set the name
+your server supports, or set it blank to omit the field. Before switching the
+embedding model or query prompt, validate it against the configured Qdrant
+collection and intent classifier. A new embedding model may require rebuilding
+the collection and retraining the classifier, even at the same dimension.
 `EMBEDDING_MODEL`, `LLM_MODEL`, and `RERANKER_MODEL` are legacy metadata on this path.
 
 ## Architecture

@@ -211,6 +211,12 @@ def _specs() -> dict[str, VariableSpec]:
             component="TEI embedding client",
             restart="FastAPI",
         ),
+        "TEI_QUERY_PROMPT_NAME": VariableSpec(
+            default="query",
+            component="TEI embedding client",
+            restart="FastAPI",
+            usage="served query prompt name; blank omits the prompt_name field",
+        ),
         "TEI_RERANK_URL": VariableSpec(
             kind="url",
             required=both,

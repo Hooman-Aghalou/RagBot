@@ -208,6 +208,7 @@ async def composed_checks(client,context_limit):
     import os
     import re
     from openai import AsyncOpenAI
+    from utils.vllm_models import configured_model_id
     from tests.rrf_fixtures import controlled_cases
     from utils.faq_content import compose_faq,parse_faq_content
     from utils.rag_utils import build_faq_rerank_text
@@ -227,7 +228,9 @@ async def composed_checks(client,context_limit):
         [kb_manager.normalizer.normalize(row.content) for row in rows])
     embedding_ms=(time.perf_counter()-start)*1000
     rag=RAGSystem.__new__(RAGSystem)
-    rag._closed=False;rag.model_id='/app/model';rag._vllm_active=rag._vllm_timeout_total=0
+    rag.model_id = configured_model_id()
+    rag._model_discovery_lock = asyncio.Lock()
+    rag._closed=False;rag._vllm_active=rag._vllm_timeout_total=0
     rag.client=AsyncOpenAI(base_url=os.environ['VLLM_URL'],api_key='vllm-token-not-needed',max_retries=0,timeout=50)
     original=rag._completion
     budgets=[]

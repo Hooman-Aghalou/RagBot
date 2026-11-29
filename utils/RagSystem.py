@@ -23,6 +23,7 @@ import httpx
 from utils.structured_logging import log_event
 from utils.concurrency import BoundedBlockingRunner
 from utils.performance_config import PERFORMANCE_SETTINGS
+from utils.vllm_models import configured_model_id, discover_model_id
 from utils.service_errors import (
     ModelContextLengthError,
     ServiceProtocolError,
@@ -64,8 +65,8 @@ class RAGSystem:
             qdrant_client: Optional[QdrantClient] = None,
             chunk_fetcher = None,
             chunk_revision_fetcher = None,
-            vllm_url: str = os.getenv("VLLM_URL", "http://localhost:8000/v1"),
-            tei_rerank_url: str = os.getenv("TEI_RERANK_URL", "http://localhost:7998"),
+            vllm_url: str | None = None,
+            tei_rerank_url: str | None = None,
             llm_client: Optional[AsyncOpenAI] = None,
             tei_http_client: Optional[httpx.AsyncClient] = None,
             tei_sync_http_client: Optional[httpx.Client] = None,
@@ -84,7 +85,7 @@ class RAGSystem:
 
 
         if model_id is None:
-            model_id = os.getenv("VLLM_MODEL_ID", "").strip() or None
+            model_id = configured_model_id()
         self.model_id = model_id
         self._model_discovery_lock = asyncio.Lock()
 
@@ -92,7 +93,7 @@ class RAGSystem:
 
         self._owns_client = llm_client is None
         self.client = llm_client or AsyncOpenAI(
-            base_url=vllm_url,
+            base_url=vllm_url or os.getenv("VLLM_URL", "http://localhost:8000/v1"),
             api_key="vllm-token-not-needed",
             timeout=httpx.Timeout(
                 connect=(
@@ -125,7 +126,6 @@ class RAGSystem:
                 ),
             ),
         )
-        self.tei_rerank_url = tei_rerank_url
         self._closed = False
         self.blocking_runner = blocking_runner or BoundedBlockingRunner()
         self._owns_blocking_runner = blocking_runner is None
@@ -148,10 +148,12 @@ class RAGSystem:
             qdrant_client = self.qdrant_client,
             chunk_fetcher= self.chunk_fetcher,
             chunk_revision_fetcher=self.chunk_revision_fetcher,
+            tei_rerank_url=tei_rerank_url,
             http_client=tei_http_client,
             sync_http_client=tei_sync_http_client,
             blocking_runner=self.blocking_runner,
         )
+        self.tei_rerank_url = self.search_engine.tei_rerank_url
 
         # self.rerank_tokenizer = AutoTokenizer.from_pretrained(reranker_model_id)
         #
@@ -212,19 +214,7 @@ class RAGSystem:
     async def _discover_model(self) -> str:
         async with self._model_discovery_lock:
             if self.model_id is None:
-                models = await self.client.models.list()
-                data = getattr(models, "data", None)
-                if not isinstance(data, list):
-                    raise ServiceProtocolError("Language model service returned an invalid model list")
-                ids = [getattr(model, "id", None) for model in data]
-                if any(not isinstance(model_id, str) or not model_id for model_id in ids):
-                    raise ServiceProtocolError("Language model service returned invalid model IDs")
-                unique_ids = set(ids)
-                if not unique_ids:
-                    raise ServiceUnavailableError("Language model service has no available model")
-                if len(unique_ids) != 1:
-                    raise ServiceProtocolError("Multiple served models found. Set VLLM_MODEL_ID")
-                self.model_id = unique_ids.pop()
+                self.model_id = await discover_model_id(self.client)
             return self.model_id
 
     async def _completion(self, *, on_answer_delta=None, **kwargs):

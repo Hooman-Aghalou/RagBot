@@ -16,18 +16,17 @@ EMBEDDING_DIMENSION = 1024
 QUERY_PROMPT_NAME = "query"
 
 
-def build_query_payload(query: str) -> dict[str, Any]:
+def build_query_payload(query: str, *, prompt_name: str = QUERY_PROMPT_NAME) -> dict[str, Any]:
     """Build the measured query-role request without a manual text prefix."""
     if not isinstance(query, str) or not query.strip():
         raise ValueError("query must be a non-empty string")
     normalized_query = normalize_persian_text(query)
     if not normalized_query:
         raise ValueError("query must be non-empty after normalization")
-    return {
-        "inputs": normalized_query,
-        "prompt_name": QUERY_PROMPT_NAME,
-        "normalize": True,
-    }
+    payload = {"inputs": normalized_query, "normalize": True}
+    if prompt_name:
+        payload["prompt_name"] = prompt_name
+    return payload
 
 
 def build_document_payload(documents: Sequence[str]) -> dict[str, Any]:
@@ -85,7 +84,8 @@ def validate_embedding_response(
 class TeiEmbeddingClient:
     """Async TEI client with separate query and stored-document policies.
 
-    Query text uses ``prompt_name="query"``. Stored documents intentionally
+    Query text uses the configured prompt name, defaulting to ``"query"``.
+    Stored documents intentionally
     use raw text with no prompt so new vectors remain compatible with the
     existing Qdrant collection.
     """
@@ -96,6 +96,7 @@ class TeiEmbeddingClient:
         http_client: httpx.AsyncClient,
         *,
         expected_dimension: int = EMBEDDING_DIMENSION,
+        query_prompt_name: str = QUERY_PROMPT_NAME,
     ) -> None:
         if not isinstance(base_url, str) or not base_url.strip():
             raise ValueError("TEI embedding URL must be present")
@@ -104,10 +105,13 @@ class TeiEmbeddingClient:
         self.base_url = base_url.rstrip("/")
         self._http = http_client
         self.expected_dimension = expected_dimension
+        self.query_prompt_name = query_prompt_name.strip()
 
     async def embed_query(self, query: str) -> list[float]:
         response = await self._http.post(
-            f"{self.base_url}/embed", json=build_query_payload(query))
+            f"{self.base_url}/embed",
+            json=build_query_payload(query, prompt_name=self.query_prompt_name),
+        )
         response.raise_for_status()
         try:
             payload = response.json()

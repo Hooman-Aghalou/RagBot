@@ -41,6 +41,8 @@ from pipeline_observer import (
     emit_pipeline_stage_lazy,
 )
 from utils.tei_embedding_client import (
+    EMBEDDING_DIMENSION,
+    QUERY_PROMPT_NAME,
     TeiEmbeddingClient,
     build_document_payload,
     validate_embedding_response,
@@ -253,8 +255,8 @@ class PersianHybridSearch:
         use_stemming: bool = True,
         chunk_fetcher: Optional[Callable[[List[str]], Dict[str, dict]]] = None,
         chunk_revision_fetcher: Optional[Callable[[List[str]], str]] = None,
-        tei_embed_url = os.getenv("TEI_EMBED_URL"),
-        tei_rerank_url = os.getenv("TEI_RERANK_URL"),
+        tei_embed_url: str | None = None,
+        tei_rerank_url: str | None = None,
         http_client: Optional[httpx.AsyncClient] = None,
         sync_http_client: Optional[httpx.Client] = None,
         blocking_runner: Optional[BoundedBlockingRunner] = None,
@@ -276,9 +278,15 @@ class PersianHybridSearch:
         self.qdrant_client = qdrant_client
         self.collection_name = collection_name
 
+        if tei_embed_url is None:
+            tei_embed_url = os.getenv("TEI_EMBED_URL")
+        if tei_rerank_url is None:
+            tei_rerank_url = os.getenv("TEI_RERANK_URL")
+        if not isinstance(tei_rerank_url, str) or not tei_rerank_url.strip():
+            raise ValueError("TEI_RERANK_URL must be present")
         if not isinstance(tei_embed_url, str) or not tei_embed_url.strip():
             raise ValueError("TEI_EMBED_URL must be present")
-        self.tei_embed_url = tei_embed_url.rstrip("/")
+        self.tei_embed_url = tei_embed_url.strip().rstrip("/")
         timeout = httpx.Timeout(
             connect=PERFORMANCE_SETTINGS.tei_http_connect_timeout_seconds,
             read=PERFORMANCE_SETTINGS.tei_http_read_timeout_seconds,
@@ -302,7 +310,7 @@ class PersianHybridSearch:
         self._sync_http = sync_http_client or httpx.Client(
             timeout=timeout, limits=limits
         )
-        self.tei_rerank_url = tei_rerank_url.rstrip("/")
+        self.tei_rerank_url = tei_rerank_url.strip().rstrip("/")
         self._bm25_cache: RevisionAwareCache[tuple, tuple] = (
             RevisionAwareCache()
         )
@@ -330,6 +338,7 @@ class PersianHybridSearch:
             self.tei_embed_url,
             self._http,
             expected_dimension=self._expected_embedding_dimensions,
+            query_prompt_name=os.getenv("TEI_QUERY_PROMPT_NAME", QUERY_PROMPT_NAME),
         )
         
         self.chunk_fetcher = chunk_fetcher
@@ -763,8 +772,10 @@ class PersianHybridSearch:
             metrics={
                 **depth_metrics,
                 "rrf_k": RRF_K,
-                "embedding_dimension": 1024,
-                "embedding_prompt_name": "query",
+                "embedding_dimension": getattr(self, "_expected_embedding_dimensions", EMBEDDING_DIMENSION),
+                "embedding_prompt_name": getattr(
+                    getattr(self, "embedding_client", None), "query_prompt_name", QUERY_PROMPT_NAME,
+                ),
             },
             duration_ms=(time.perf_counter() - search_started) * 1000,
         ))
