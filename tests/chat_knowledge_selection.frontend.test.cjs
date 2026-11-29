@@ -17,6 +17,7 @@ class Element extends EventTarget {
   set innerHTML(v) { this._html = v; if (v === '') this.children = []; }
   get innerHTML() { return this._html || ''; }
   appendChild(el) { el.parent = this; this.children.push(el); }
+  replaceChildren() { this.children = []; }
   setAttribute(k,v) { this[k] = v; }
   remove() { if (this.parent) this.parent.children = this.parent.children.filter(c => c !== this); this.doc.ids.delete(this.id); }
   insertBefore(el, first) {
@@ -34,7 +35,12 @@ const deferred = () => {
   const promise = new Promise(done => { resolve = done; });
   return {promise, resolve};
 };
-const response = (data, status = 200) => ({ok: status < 400, status, json: async () => data});
+const response = (data, status = 200) => ({
+  ok: status >= 200 && status < 300,
+  status,
+  json: async () => data,
+  text: async () => JSON.stringify(data),
+});
 
 function mockMedia(supportedType) {
   const recordings = [];
@@ -110,7 +116,9 @@ async function harness(dictation) {
   });
   const actions = document.createElement();
   document.body = document.createElement();
-  for (const id of ['messages','chatInput','sendBtn','lockNotice','docFilters']) document.createElement().id = id;
+  for (const id of ['messages','chatInput','sendBtn','lockNotice','docFilters','active-sources-list']) {
+    document.createElement().id = id;
+  }
   let mic, status, stop, cancel;
   if (dictation) {
     mic = document.createElement(); mic.id = 'dictationMic'; mic.disabled = true;
@@ -127,10 +135,11 @@ async function harness(dictation) {
     failure: null, createFailure: false, permissionRequests: 0,
     getPermission: async () => media.makeStream(),
     health: dictation?.health ?? (async () => response({status: 'ok', model_loaded: true})),
-    transcribe: async () => response({text: 'پرسش بانکی'}),
+    transcribe: async () => response({text: 'پرسش بانکی', audio_duration_sec: 15.3, used_vad: false}),
   };
   const fetch = async (url, options={}) => {
-    if (dictation && url.startsWith(mic.dataset.asrOrigin + '/api/') && mic.dataset.asrOrigin) {
+    if (dictation && mic.dataset.asrOrigin &&
+        (url === mic.dataset.asrOrigin + '/api/asr/health' || url === mic.dataset.asrOrigin + '/api/asr/only')) {
       provider.push({url, options});
       const handler = url.endsWith('/health') ? state.health : state.transcribe;
       return handler(options);
@@ -144,11 +153,14 @@ async function harness(dictation) {
     if (url === '/api/sessions') return response({sessions:[{id:12, last_activity_at:new Date().toISOString()}]});
     if (url.endsWith('/messages')) return response({messages:[{role:'user', content:'existing history'}]});
     if (url === '/api/ocr/extract') return response({status: 'success', extracted_text: 'test OCR'});
-    if (url === '/api/query') {
+    if (url === '/api/query/stream') {
       if (state.failure === 'network') throw new Error('private-network-diagnostic');
       if (state.failure === 'non-json') return {ok:false,status:502,json:async()=>{throw new Error('<html>private stack trace</html>');}};
       if (state.failure) return response(state.failure.data, state.failure.status);
-      return response({status:'success', answer:'synthetic answer', related_questions:[{question:'q',answer:'a'}]});
+      const result = {status:'success', answer:'synthetic answer', query_id:'1', related_questions:[{question:'q',answer:'a'}]};
+      return new Response(`event: done\ndata: ${JSON.stringify(result)}\n\n`, {
+        headers: {'Content-Type': 'text/event-stream'},
+      });
     }
     throw new Error('Unexpected harness request');
   };
@@ -156,7 +168,7 @@ async function harness(dictation) {
   const context = vm.createContext({
     document, fetch, console, I18N: {t: k => k}, alert() {}, confirm: () => true,
     addEventListener: windowEvents.addEventListener.bind(windowEvents),
-    URL, Request, Headers, Blob, FormData, AbortController,
+    URL, Request, Headers, Blob, FormData, AbortController, TextDecoder,
     location: {href: chatOrigin + '/app', origin: chatOrigin, assign: path => redirects.push(path)},
     isSecureContext: dictation?.secure ?? true, MediaRecorder: media.Recorder, ...clock,
     navigator: {mediaDevices: {getUserMedia: constraints => {
@@ -181,14 +193,15 @@ async function harness(dictation) {
   Chat._buildMessage = (role, text) => {const el=document.createElement();el.textContent=text;return el;};
   Chat.addUserMessage = text => {const el=document.createElement();el.textContent=text;Chat.messagesContainer.appendChild(el);};
   Chat.addAIMessage = text => {const el=document.createElement();el.textContent=text;Chat.messagesContainer.appendChild(el);};
-  Chat.allDocuments = CategoryFilter.allDocuments = ['General_FAQ','NegahBoom_FAQ','New_FAQ'].map(name=>({name,category:'FAQ'}));
+  CategoryFilter.activeSourcesList = document.getElementById('active-sources-list');
+  CategoryFilter.allDocuments = ['General_FAQ','NegahBoom_FAQ','New_FAQ'].map(name=>({name,category:'FAQ'}));
   if (dictation) await Chat.init();
   CategoryFilter.applyFilter();
   await tick();
   function select(name) {
-    const bar = document.getElementById('docFilters');
-    for (const old of [...Chat.selectedDocs]) bar.children.find(el=>el.innerText===old).onclick();
-    bar.children.find(el=>el.innerText===name).onclick();
+    const list = CategoryFilter.activeSourcesList;
+    for (const old of [...Chat.selectedDocs]) list.children.find(el => el.dataset.document === old).click();
+    list.children.find(el => el.dataset.document === name).click();
   }
   async function send() { Chat.textarea.value='synthetic question';await Chat.send();await tick(); }
   return {
@@ -207,7 +220,7 @@ test('ordinary create then General -> NegahBoom -> General retains session, hist
     assert.equal(h.Chat.isSending,false); assert.equal(h.Chat.sendBtn.disabled,false);
   }
   assert.equal(h.requests.filter(r=>r.url==='/api/sessions' && r.options.method==='POST').length,1);
-  assert.deepEqual(h.requests.filter(r=>r.url==='/api/query').map(r=>r.body.documents),[['General_FAQ'],['NegahBoom_FAQ'],['General_FAQ'],['New_FAQ']]);
+  assert.deepEqual(h.requests.filter(r=>r.url==='/api/query/stream').map(r=>r.body.documents),[['General_FAQ'],['NegahBoom_FAQ'],['General_FAQ'],['New_FAQ']]);
   assert(h.requests.every(r=>!r.options.headers?.['X-Chatbot-Platform']));
   assert.equal(h.Chat.messagesContainer.children[0].textContent,'existing history');
   assert.equal(h.Chat.messagesContainer.children.length,9);
@@ -256,7 +269,7 @@ test('failed session creation clears pending promise and allows retry', async ()
   assert.equal(h.Chat.messagesContainer.children.at(-1).role,'alert');
   h.state.createFailure=false; await h.send();
   assert.equal(h.Sessions.currentSessionId,12);
-  assert.deepEqual(h.requests.filter(r=>r.url==='/api/query').at(-1).body.documents,['NegahBoom_FAQ']);
+  assert.deepEqual(h.requests.filter(r=>r.url==='/api/query/stream').at(-1).body.documents,['NegahBoom_FAQ']);
 });
 
 const hangingRequest = ({signal}) => new Promise((_, reject) => {
@@ -296,10 +309,10 @@ test('readiness and composer lock gate recording; Persian text is editable befor
   await tick();
   assert.equal(h.Chat.textarea.value, 'پیش‌نویس و ادامه پرسش بانکی <b>متن</b>');
   assert.equal(h.status.textContent, 'dictation_added');
-  assert.equal(h.requests.filter(r => r.url === '/api/query').length, 0);
+  assert.equal(h.requests.filter(r => r.url === '/api/query/stream').length, 0);
   const [health, upload] = h.provider;
-  assert.equal(health.url, asrOrigin + '/api/health');
-  assert.equal(upload.url, asrOrigin + '/api/transcribe');
+  assert.equal(health.url, asrOrigin + '/api/asr/health');
+  assert.equal(upload.url, asrOrigin + '/api/asr/only');
   assert.equal(upload.options.method, 'POST');
   assert.deepEqual([...upload.options.body.keys()], ['file']);
   assert.equal(upload.options.body.get('file').name, 'dictation.mp4');
@@ -312,7 +325,7 @@ test('readiness and composer lock gate recording; Persian text is editable befor
   h.Chat.textarea.value = 'پرسش بانکی ویرایش‌شده';
   h.Chat.sendBtn.click();
   await tick();
-  const [query] = h.requests.filter(r => r.url === '/api/query');
+  const [query] = h.requests.filter(r => r.url === '/api/query/stream');
   assert.deepEqual(query.body, {
     query: 'پرسش بانکی ویرایش‌شده', documents: ['NegahBoom_FAQ'], session_id: 12,
     top_k: 10, alpha: 0.5, uploaded_text: null,
@@ -338,7 +351,7 @@ test('blank, insecure and incompatible configurations leave typed chat and paper
     await tick();
     assert.equal(h.Chat.uploadedDocText, 'test OCR');
     await h.send();
-    const query = h.requests.find(r => r.url === '/api/query');
+    const query = h.requests.find(r => r.url === '/api/query/stream');
     assert.equal(query.body.uploaded_text, 'test OCR');
     assert.match(query.body.query, /synthetic question/);
   }
@@ -353,7 +366,8 @@ test('readiness recovers without reload and skips polling while hidden', async (
   for (const malformed of [
     () => response({status: 'ok', model_loaded: true}, 503),
     () => response({status: 'ok', model_loaded: 'true'}),
-    () => ({ok: true, json: async () => { throw new SyntaxError(); }}),
+    () => response({status: 'loading', model_loaded: false}),
+    () => new Response('<html>not a health response</html>'),
   ]) {
     h.state.health = malformed;
     await h.clock.advance(30_000);
@@ -362,7 +376,7 @@ test('readiness recovers without reload and skips polling while hidden', async (
   const probes = h.provider.length;
   h.document.visibilityState = 'hidden';
   h.document.dispatchEvent(new Event('visibilitychange'));
-  h.state.health = () => response({status: 'ok', model_loaded: true});
+  h.state.health = () => new Response(null, {status: 204});
   await h.clock.advance(60_000);
   assert.equal(h.provider.length, probes);
   h.document.visibilityState = 'visible';
@@ -388,19 +402,19 @@ test('transcription timeout, HTTP failures and empty results preserve the draft 
     [() => response({text: '  '}), 'dictation_empty'],
   ]) {
     h.state.transcribe = transcribe;
-    const uploads = h.provider.filter(r => r.url.endsWith('/transcribe')).length;
+    const uploads = h.provider.filter(r => r.url.endsWith('/api/asr/only')).length;
     await startRecording(h);
     h.stop.click();
     await tick();
     if (transcribe === hangingRequest) {
       await h.clock.advance(30_000);
-      assert.equal(h.provider.find(r => r.url.endsWith('/transcribe')).options.signal.aborted, true);
+      assert.equal(h.provider.find(r => r.url.endsWith('/api/asr/only')).options.signal.aborted, true);
     }
     assert.equal(h.status.textContent, expected);
     assert.equal(h.Chat.textarea.value, 'متن موجود');
     assert.equal(h.Chat.sendBtn.disabled, false);
     assert.equal(h.mic.disabled, false);
-    assert.equal(h.provider.filter(r => r.url.endsWith('/transcribe')).length, uploads + 1);
+    assert.equal(h.provider.filter(r => r.url.endsWith('/api/asr/only')).length, uploads + 1);
   }
   assert.deepEqual(h.redirects, []);
   assert(h.provider.every(r => r.options.headers === undefined));
@@ -434,7 +448,7 @@ test('permission denial and canceling pending access, active recording and navig
   h.windowEvents.dispatchEvent(new Event('pagehide'));
   assert.equal(abandoned.stream.track.stopped, true);
   await tick();
-  assert.equal(h.provider.filter(r => r.url.endsWith('/transcribe')).length, 0);
+  assert.equal(h.provider.filter(r => r.url.endsWith('/api/asr/only')).length, 0);
 });
 
 test('recording automatically stops at 45 seconds and uploads a clip once', async () => {
@@ -446,7 +460,7 @@ test('recording automatically stops at 45 seconds and uploads a clip once', asyn
   await h.clock.advance(1);
   assert.equal(recording.stream.track.stopped, true);
   assert.equal(h.Chat.textarea.value, 'پرسش بانکی');
-  assert.equal(h.provider.filter(r => r.url.endsWith('/transcribe')).length, 1);
+  assert.equal(h.provider.filter(r => r.url.endsWith('/api/asr/only')).length, 1);
 });
 
 test('missing and unavailable microphones give different feedback while leaving the draft editable', async () => {
@@ -466,7 +480,7 @@ test('missing and unavailable microphones give different feedback while leaving 
     assert.equal(h.Chat.sendBtn.disabled, false);
     assert.equal(h.mic.disabled, false);
   }
-  assert.equal(h.provider.filter(r => r.url.endsWith('/transcribe')).length, 0);
+  assert.equal(h.provider.filter(r => r.url.endsWith('/api/asr/only')).length, 0);
 });
 
 test('empty audio and a recorder that never flushes both release the microphone and skip upload', async () => {
@@ -485,7 +499,7 @@ test('empty audio and a recorder that never flushes both release the microphone 
   assert.equal(stalled.stream.track.stopped, true);
   assert.equal(h.status.textContent, 'dictation_capture_error');
   assert.equal(h.mic.disabled, false);
-  assert.equal(h.provider.filter(r => r.url.endsWith('/transcribe')).length, 0);
+  assert.equal(h.provider.filter(r => r.url.endsWith('/api/asr/only')).length, 0);
 });
 
 test('late provider responses cannot change the draft after cancel, chat change, or send', async () => {
@@ -504,7 +518,7 @@ test('late provider responses cannot change the draft after cancel, chat change,
     h.stop.click();
     await tick();
     const upload = h.provider.at(-1);
-    assert.equal(upload.url, asrOrigin + '/api/transcribe');
+    assert.equal(upload.url, asrOrigin + '/api/asr/only');
     await interrupt();
     await tick();
     assert.equal(upload.options.signal.aborted, true);
@@ -513,5 +527,5 @@ test('late provider responses cannot change the draft after cancel, chat change,
     await tick();
     assert.equal(h.Chat.textarea.value, 'پیش‌نویس تازه');
   }
-  assert.equal(h.requests.filter(r => r.url === '/api/query').length, 1);
+  assert.equal(h.requests.filter(r => r.url === '/api/query/stream').length, 1);
 });

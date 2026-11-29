@@ -82,8 +82,16 @@ class ChatDictation {
     this.healthCheck = controller;
     let ready = false;
     try {
-      const {data} = await this.fetchJson('/api/health', {}, 3_000, controller);
-      ready = data?.status === 'ok' && data?.model_loaded === true;
+      const {data} = await this.fetchJson('/api/asr/health', {}, 3_000, controller, async response => {
+        const body = (await response.text()).trim();
+        if (!body) return {};
+        if (['ok', 'healthy', 'ready'].includes(body.toLowerCase())) return {status: body.toLowerCase()};
+        return JSON.parse(body);
+      });
+      ready = Boolean(data && typeof data === 'object' && !Array.isArray(data) &&
+        (!Object.hasOwn(data, 'status') || ['ok', 'healthy', 'ready'].includes(data.status)) &&
+        (!Object.hasOwn(data, 'model_loaded') || data.model_loaded === true) &&
+        (!Object.hasOwn(data, 'ready') || data.ready === true));
     } catch {
       // Readiness is advisory. Typing and uploads remain available.
     } finally {
@@ -96,7 +104,7 @@ class ChatDictation {
     }
   }
 
-  async fetchJson(path, options, timeout, controller) {
+  async fetchJson(path, options, timeout, controller, parse = response => response.json()) {
     const timer = setTimeout(() => controller.abort(), timeout);
     try {
       const response = await ChatDictation.#fetch(this.origin + path, {
@@ -108,7 +116,7 @@ class ChatDictation {
         referrerPolicy: 'no-referrer',
         signal: controller.signal,
       });
-      const data = response.ok ? await response.json() : null;
+      const data = response.ok ? await parse(response) : null;
       if (controller.signal.aborted) throw controller.signal.reason;
       return {status: response.status, data};
     } finally {
@@ -233,7 +241,7 @@ class ChatDictation {
     const controller = new AbortController();
     operation.controller = controller;
     try {
-      const {status, data} = await this.fetchJson('/api/transcribe', {method: 'POST', body: form}, 30_000, controller);
+      const {status, data} = await this.fetchJson('/api/asr/only', {method: 'POST', body: form}, 30_000, controller);
       if (this.operation !== operation) return;
       const transcript = typeof data?.text === 'string' ? data.text.trim() : '';
       if (status === 429) {

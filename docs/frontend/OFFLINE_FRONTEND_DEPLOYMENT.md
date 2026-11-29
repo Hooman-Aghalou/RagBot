@@ -157,7 +157,10 @@ ASR service on the same machine as the browser can use
 `http://localhost:9081`.
 
 The ASR deployment must allow the RagBot web origin via CORS on
-`GET /api/health` and `POST /api/transcribe`, including error responses.
+`GET /api/asr/health` and `POST /api/asr/only`, including error responses.
+The upload sends the recording as a multipart `file` and uses the returned
+`text`. Health accepts a successful response with no body or a ready JSON
+response.
 Browser requests omit credentials. If the deployment applies a CSP, allow the
 browser-facing ASR origin in `connect-src`. Microphone access requires a secure
 chat page, such as HTTPS or a supported localhost development origin.

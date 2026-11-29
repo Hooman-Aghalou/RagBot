@@ -62,11 +62,11 @@ http {
         proxy_hide_header Access-Control-Allow-Origin;
         add_header Access-Control-Allow-Origin "http://localhost:8765" always;
 
-        location = /api/health {
+        location = /api/asr/health {
             limit_except GET { deny all; }
             proxy_pass http://127.0.0.1:9081;
         }
-        location = /api/transcribe {
+        location = /api/asr/only {
             limit_except POST { deny all; }
             proxy_pass http://127.0.0.1:9081;
         }
@@ -103,33 +103,43 @@ def request(host, port, path, method="GET", headers=None):
         client.request(method, path, body=b"" if method == "POST" else None, headers=headers or {})
         response = client.getresponse()
         try:
-            data = json.loads(response.read(65536))
+            body = response.read(65536).decode("utf-8").strip()
+            if not body:
+                data = {}
+            elif body.lower() in {"ok", "healthy", "ready"}:
+                data = {"status": body.lower()}
+            else:
+                data = json.loads(body)
         except (ValueError, UnicodeError):
-            data = {}
-        return response.status, response.headers, data if isinstance(data, dict) else {}
+            data = None
+        return response.status, response.headers, data if isinstance(data, dict) else None
     except (OSError, http.client.HTTPException):
         return 0, {}, {}
     finally:
         client.close()
 
 
-def asr_ready(data):
-    return data.get("status") == "ok" and data.get("model_loaded") is True
+def asr_ready(status, data):
+    return (200 <= status < 300 and data is not None
+            and data.get("status", "ok") in ("ok", "healthy", "ready")
+            and data.get("model_loaded", True) is True
+            and data.get("ready", True) is True)
 
 
 def health(service, *, verify_route=False):
     if service == RELAY:
         headers = {"Origin": LOCAL_ORIGIN}
-        status, cors, data = request(service.host, service.port, "/api/health", headers=headers)
-        if status != 200 or not asr_ready(data) or cors.get("Access-Control-Allow-Origin") != LOCAL_ORIGIN:
+        status, cors, data = request(service.host, service.port, "/api/asr/health", headers=headers)
+        if not asr_ready(status, data) or cors.get("Access-Control-Allow-Origin") != LOCAL_ORIGIN:
             return "ASR health or localhost CORS check failed"
         if verify_route:
-            status, cors, _ = request(service.host, service.port, "/api/transcribe", "POST", headers)
-            if status != 422 or cors.get("Access-Control-Allow-Origin") != LOCAL_ORIGIN:
+            status, cors, _ = request(service.host, service.port, "/api/asr/only", "POST", headers)
+            if status not in (400, 422) or cors.get("Access-Control-Allow-Origin") != LOCAL_ORIGIN:
                 return "ASR transcription route or localhost CORS check failed"
         return None
 
     status, _, data = request(service.host, service.port, "/api/health/ready")
+    data = data or {}
     if status == 200 and data.get("ready") is True:
         if service == LOCAL:
             redirect, headers, _ = request(service.host, service.port, "/app")
@@ -410,8 +420,8 @@ def preflight():
         except (OSError, ValueError, OverflowError):
             unavailable.append(name)
 
-    status, _, data = request("127.0.0.1", 9081, "/api/health")
-    if status != 200 or not asr_ready(data):
+    status, _, data = request("127.0.0.1", 9081, "/api/asr/health")
+    if not asr_ready(status, data):
         unavailable.append("ASR on port 9081")
     if unavailable:
         raise DemoError("staging prerequisites unavailable: " + ", ".join(unavailable)
