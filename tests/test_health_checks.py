@@ -90,6 +90,10 @@ class HealthTests(unittest.IsolatedAsyncioTestCase):
     async def report(self):
         return await self.coordinator.report(details=True)
 
+    async def test_vllm_is_ready_with_one_model_and_no_explicit_id(self):
+        self.app.state.agent_service.rag_system.model_id = None
+        await self.coordinator.probe_vllm()
+
     async def test_all_required_pass_optional_disabled_and_read_only_operations(self):
         original_params = dict(self.app.state.db_manager.conn_params)
         status, body = await self.report()

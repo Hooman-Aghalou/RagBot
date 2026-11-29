@@ -96,6 +96,41 @@ ARGUMENTS = {
 
 
 class CompletionCallTests(unittest.IsolatedAsyncioTestCase):
+    async def test_discovery_uses_the_configured_endpoint_and_caches_one_model(self):
+        requests = []
+
+        def reply(request):
+            requests.append(request)
+            if request.method == "GET":
+                return httpx.Response(200, json={"data": [{"id": "fixture"}]})
+            return httpx.Response(200, json={"choices": []})
+
+        rag = sdk_rag(reply)
+        rag.model_id = None
+        rag._model_discovery_lock = asyncio.Lock()
+        try:
+            arguments = {**ARGUMENTS, "model": None}
+            await asyncio.gather(rag._completion(**arguments), rag._completion(**arguments))
+        finally:
+            await rag.client.close()
+        self.assertEqual(str(requests[0].url), "http://vllm.test/v1/models")
+        self.assertEqual([r.method for r in requests], ["GET", "POST", "POST"])
+        self.assertTrue(all(json.loads(r.content)["model"] == "fixture" for r in requests[1:]))
+
+    async def test_multiple_model_ids_require_explicit_selection(self):
+        def reply(request):
+            self.assertEqual(request.method, "GET")
+            return httpx.Response(200, json={"data": [{"id": "first"}, {"id": "second"}]})
+
+        rag = sdk_rag(reply)
+        rag.model_id = None
+        rag._model_discovery_lock = asyncio.Lock()
+        try:
+            with self.assertRaisesRegex(ServiceProtocolError, "VLLM_MODEL_ID"):
+                await rag._completion(**{**ARGUMENTS, "model": None})
+        finally:
+            await rag.client.close()
+
     async def test_success_sends_the_arguments_once(self):
         sent = []
 

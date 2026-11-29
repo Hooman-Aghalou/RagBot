@@ -103,15 +103,16 @@ A normal banking question follows this verified path:
 
 | Component | Verified identifier | Role and control plane |
 |---|---|---|
-| Generative model | OpenAI served name `/app/model` | Used for query rewriting, chit-chat, and grounded answers. The underlying checkpoint identifier is **not captured** by the current repository artifacts; `LLM_MODEL` does not select the external vLLM model. |
+| Generative model | Served model ID from vLLM | Used for query rewriting, chit-chat, and grounded answers. |
 | Embedding | `/app/models/models--jinaai--jina-embeddings-v5-text-small-retrieval` | Jina retrieval embeddings through TEI. Query calls use `prompt_name="query"`; stored documents use normalized raw text. |
 | Reranker | `/app/models/BAAI--bge-reranker-v2-m3` | BGE reranking through TEI for FAQ related-question candidates. |
 | Intent artifact | Local-only `chitchat_guardrail.pt` | PyTorch `1024 → 512 → 128 → 32 → 2` MLP mapping TEI embeddings to actionable or chit-chat; provision an approved checkpoint locally before serving. |
 
-The active application selects model services by `VLLM_URL`, `TEI_EMBED_URL`,
-and `TEI_RERANK_URL`. The `EMBEDDING_MODEL`, `LLM_MODEL`, and `RERANKER_MODEL`
-environment entries are legacy metadata on this path; external startup
-commands choose the actual TEI and vLLM models.
+The app uses `VLLM_URL`, `TEI_EMBED_URL`, and `TEI_RERANK_URL` to locate model services.
+For vLLM, set `VLLM_URL` to the OpenAI-compatible base URL ending in `/v1`.
+RagBot discovers and caches the ID when that endpoint advertises one model.
+If it advertises multiple IDs, set `VLLM_MODEL_ID` to the exact ID from `/v1/models`.
+`EMBEDDING_MODEL`, `LLM_MODEL`, and `RERANKER_MODEL` are legacy metadata on this path.
 
 ## Architecture
 
@@ -831,7 +832,7 @@ above; use full discovery only after the approved environment adds pytest.
 |---|---|
 | TEI embedding unavailable | Check `TEI_EMBED_URL`, then `/health`; staging embedding is 7997. Restart FastAPI after URL changes. |
 | TEI reranker unavailable | Check `TEI_RERANK_URL`, then `/health`; staging reranking is 7998. Do not swap the ports. |
-| vLLM unavailable | Verify `VLLM_URL` includes `/v1`; check vLLM `/health` and `/v1/models`; confirm `/app/model` is served. |
+| vLLM unavailable | Verify `VLLM_URL` includes `/v1` and check vLLM `/health` and `/v1/models`. If needed, set `VLLM_MODEL_ID` to an advertised ID. |
 | Qdrant connection failure | Validate split `QDRANT_HOST`, `QDRANT_PORT`, `QDRANT_HTTPS`, key policy, and collection; active code ignores `QDRANT_URL`. |
 | PostgreSQL authentication failure | Validate `POSTGRES_*` without printing values; setup-only `DEFAULT_DB_*` does not override them. |
 | MinIO startup failure | Confirm `MINIO_ENDPOINT` is `host:port`, bucket and credentials are present, and TLS matches the deployment. |

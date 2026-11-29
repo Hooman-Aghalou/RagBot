@@ -4,6 +4,7 @@ from .persian_hybrid_search import PersianHybridSearch
 import numpy as np
 from typing import List, Dict, Tuple, Optional
 from dataclasses import dataclass
+import asyncio
 import json
 import logging
 from pathlib import Path
@@ -59,7 +60,7 @@ class RAGSystem:
             self,
             reranker_model_id: str = os.getenv("RERANKER_MODEL"),
             use_gpu: bool = True,
-            model_id: str = "/app/model",
+            model_id: str | None = None,
             qdrant_client: Optional[QdrantClient] = None,
             chunk_fetcher = None,
             chunk_revision_fetcher = None,
@@ -82,7 +83,10 @@ class RAGSystem:
 
 
 
+        if model_id is None:
+            model_id = os.getenv("VLLM_MODEL_ID", "").strip() or None
         self.model_id = model_id
+        self._model_discovery_lock = asyncio.Lock()
 
         # self.processor = AutoProcessor.from_pretrained(model_id)
 
@@ -205,6 +209,24 @@ class RAGSystem:
         if self._owns_client:
             await self.client.close()
 
+    async def _discover_model(self) -> str:
+        async with self._model_discovery_lock:
+            if self.model_id is None:
+                models = await self.client.models.list()
+                data = getattr(models, "data", None)
+                if not isinstance(data, list):
+                    raise ServiceProtocolError("Language model service returned an invalid model list")
+                ids = [getattr(model, "id", None) for model in data]
+                if any(not isinstance(model_id, str) or not model_id for model_id in ids):
+                    raise ServiceProtocolError("Language model service returned invalid model IDs")
+                unique_ids = set(ids)
+                if not unique_ids:
+                    raise ServiceUnavailableError("Language model service has no available model")
+                if len(unique_ids) != 1:
+                    raise ServiceProtocolError("Multiple served models found. Set VLLM_MODEL_ID")
+                self.model_id = unique_ids.pop()
+            return self.model_id
+
     async def _completion(self, *, on_answer_delta=None, **kwargs):
         self._ensure_open()
         trace = current_trace()
@@ -217,6 +239,8 @@ class RAGSystem:
         self._vllm_active += 1
         try:
             async with trace_span("vllm"):
+                if "model" in kwargs and kwargs["model"] is None:
+                    kwargs["model"] = await self._discover_model()
                 if on_answer_delta is not None:
                     stream = await self.client.chat.completions.create(
                         **kwargs, stream=True
@@ -436,6 +460,7 @@ class RAGSystem:
                 seed=generation_seed,
                 **({"on_answer_delta": on_answer_delta} if on_answer_delta is not None else {}),
             )
+            settings["model"] = self.model_id
             answer = (
                 (response or EMPTY_WEB_ANSWER) if on_answer_delta is not None
                 else clean_llm_answer(response.choices[0].message.content)

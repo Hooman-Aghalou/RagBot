@@ -425,9 +425,13 @@ class HealthCoordinator:
         models_url = endpoint(base, "models" if urlsplit(base).path.endswith("/v1") else "v1/models")
         data = self.parse_json(await self.get(models_url, headers=headers))
         if (not isinstance(data, dict) or not isinstance(data.get("data"), list)
-                or any(not isinstance(item, dict) or not isinstance(item.get("id"), str) for item in data["data"])):
+                or any(not isinstance(item, dict) or not isinstance(item.get("id"), str)
+                       or not item["id"] for item in data["data"])):
             raise CheckFailure("CHECK_INVALID_RESPONSE")
-        if rag.model_id not in {item["id"] for item in data["data"]}:
+        model_ids = {item["id"] for item in data["data"]}
+        if rag.model_id is None and len(model_ids) > 1:
+            raise CheckFailure("CHECK_CONFIG_MISMATCH")
+        if not model_ids or (rag.model_id is not None and rag.model_id not in model_ids):
             raise CheckFailure("CHECK_RESOURCE_MISSING")
 
     async def probe_qdrant(self):

@@ -200,6 +200,11 @@ def _specs() -> dict[str, VariableSpec]:
             component="vLLM client",
             restart="FastAPI",
         ),
+        "VLLM_MODEL_ID": VariableSpec(
+            component="vLLM client",
+            restart="FastAPI",
+            usage="exact served model ID; leave blank to discover a single model from the endpoint",
+        ),
         "TEI_EMBED_URL": VariableSpec(
             kind="url",
             required=both,
