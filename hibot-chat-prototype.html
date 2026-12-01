@@ -34,6 +34,34 @@
     background-size: 325px auto, 230px auto;
   }
 }
+</style><style>
+/* Small platform engravings occupy their own space beside the page title. */
+.page-head {
+  --header-engraving: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20138%2050%22%20fill%3D%22none%22%20stroke-width%3D%221.2%22%3E%3Cg%20transform%3D%22rotate%28-15%2073%2025%29%22%20stroke%3D%22%239c937b%22%3E%3Cellipse%20cx%3D%2273%22%20cy%3D%2225%22%20rx%3D%2254%22%20ry%3D%2213%22%2F%3E%3Cellipse%20cx%3D%2273%22%20cy%3D%2225%22%20rx%3D%2240%22%20ry%3D%228%22%20stroke%3D%22%23668675%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2225%22%20r%3D%222.2%22%20fill%3D%22%23bba789%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+}
+#knowledge .page-head, #coverage .page-head, #users .page-head {
+  --header-engraving: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20138%2050%22%20fill%3D%22none%22%20stroke-width%3D%221.2%22%3E%3Cg%20stroke%3D%22%23759281%22%3E%3Cpath%20d%3D%22M4%2035h41l19-19h55M13%2041h36l18-18h32M30%2047h23l18-18h58%22%2F%3E%3Cg%20stroke%3D%22%23ac9e7d%22%3E%3Ccircle%20cx%3D%22121%22%20cy%3D%2216%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22101%22%20cy%3D%2223%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22131%22%20cy%3D%2229%22%20r%3D%222%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+}
+.page-head > * { grid-column: 1 }
+.page-head::after {
+  content: "";
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  width: clamp(54px, 8vw, 112px);
+  aspect-ratio: 138 / 50;
+  background: var(--header-engraving) center / contain no-repeat;
+  opacity: .58;
+  pointer-events: none;
+}
+.page-head p { grid-column: 1 / -1 }
+@media (max-width: 520px) {
+  .page-head { column-gap: 8px }
+  .page-head::after { width: 38px }
+}
 </style></head>
 <body data-state="idle">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg"><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v17h18M7 16v-4m5 4V6m5 10V9"/></symbol><symbol id="i-like" viewBox="0 0 24 24"><path d="M7 10h-4v11h4zM9 20h9l3-10h-7l1-5q-1-4-3 0l-3 6z"/></symbol><symbol id="i-dislike" viewBox="0 0 24 24"><path d="M7 14h-4V3h4zM9 4h9l3 10h-7l1 5q-1 4-3 0l-3-6z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 8h12v13H8zM5 16H3V3h13v2"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
