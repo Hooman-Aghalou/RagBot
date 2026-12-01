@@ -90,16 +90,25 @@ html[lang=fa] :is(.intro h1,.page-head h1,.brand,.tag,.side h2,.group h2){letter
 html[lang=fa] :is(h1,h2,h3,p,.bubble>div[dir],.card b,.card small,.history button span,.topname strong,.citation,option,.entry summary,.related summary){unicode-bidi:plaintext}
 html[lang=fa] .stat strong{font-family:inherit}
 .menu{display:grid;place-items:center;flex:none}
+.side-brand{display:flex;align-items:center;gap:7px;margin:0 0 26px}
+.side-brand .brand{margin:0;flex:1;min-width:0;font-size:20px;gap:6px}
+.side-brand .brand svg{width:34px;height:34px;flex:none}
+.side-brand .brand small{letter-spacing:1px;font-size:8px}
+#collapseSidebar{display:grid;place-items:center;width:30px;height:32px;flex:none;padding:0;border:1px solid var(--line);border-radius:7px}
+#collapseSidebar .ico{width:16px;height:16px}
+.compose [data-docs] .source-arrow{width:12px}
 @media(min-width:721px){
   .shell.sidebar-collapsed{grid-template-columns:minmax(0,1fr)}
   .sidebar-collapsed .side{display:none}
 }
 #sourceDrawer{
-  position:fixed;inset:0 0 0 auto;margin:0;width:min(420px,100%);max-width:100%;height:100%;max-height:none;
-  padding:0 24px 24px;border-radius:0;border-width:0 0 0 1px;overflow:auto;
+  position:fixed;inset:auto auto var(--source-bottom) var(--source-left);margin:0;
+  width:var(--source-width);max-width:none;max-height:var(--source-height);
+  padding:0 18px 16px;overflow:auto;box-shadow:0 12px 34px #0004;
 }
 #sourceDrawer[open]{animation:source-enter .22s ease-out}
-@keyframes source-enter{from{transform:translateX(100%)}}
+@keyframes source-enter{from{transform:translateY(10px);opacity:0}}
+#sourceDrawer::backdrop{background:#0003}
 #sourceDrawer .panehead{position:sticky;top:0;background:inherit;padding:17px 0;border-bottom:1px solid var(--line);z-index:1}
 #sourceDrawer .field{display:grid;gap:8px;margin-top:12px;border:0;padding:0}
 #sourceDrawer h3{font-size:14px;margin:24px 0 6px}
@@ -123,7 +132,7 @@ html[lang=fa] .stat strong{font-family:inherit}
 <symbol id="i-transfer" viewBox="0 0 24 24"><path d="M3 8h17l-4-4m5 12H4l4 4"/></symbol></svg>
 <div class="shell">
 <aside class="side" id="side" aria-label="Workspace sidebar">
-<div class="brand"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<div class="side-brand"><div class="brand"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="negahOrbitGrad" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#0B4F39"/>
@@ -147,20 +156,20 @@ html[lang=fa] .stat strong{font-family:inherit}
     <path d="M40.5 36 L37.5 39 V46"/>
   </g>
 </svg>
-<div>NegahOrbit<small>AI Banking Orbit</small></div></div>
+<div>NegahOrbit<small>AI Banking Orbit</small></div></div><button id="collapseSidebar" type="button" aria-controls="side" aria-label="Collapse workspace navigation" title="Collapse workspace navigation"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m7-11-3 3 3 3"/></svg></button></div>
 <nav class="workspace-nav" aria-label="Workspace pages"></nav>
 <button class="new" id="newChat"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg> New conversation</button>
 <h2>Recent conversations</h2><select id="historyFilter" class="window history-filter" aria-label="Filter conversation history"><option>All conversations</option><option>Today</option><option>Yesterday</option><option>Last 7 days</option><option>Pinned</option></select><nav class="history" id="history" aria-label="Recent conversations"></nav>
 <a class="sidefoot" href="#login"><svg class="ico" aria-hidden="true"><use href="#i-id"></use></svg><span>Switch demo profile<small id="roleLabel"></small></span></a>
 </aside><button class="shade" aria-label="Close workspace navigation"></button>
-<main tabindex="-1"><header class="bar"><div class="topname"><button class="menu" aria-label="Open workspace navigation" aria-controls="side" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-menu"></use></svg></button><span>Workspace</span><i>/</i><strong>Assistant</strong></div><button class="sourcebtn" data-docs aria-controls="sourceDrawer" aria-expanded="false" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-book"></use></svg> Documents <span class="count"></span></button><span class="demo-note" hidden>Local preview · Sample data</span><button id="langSwitch" class="quiet language-control" type="button" translate="no" lang="fa" aria-label="تغییر زبان به فارسی">فارسی</button><button id="themeSwitch" class="theme-control" type="button" role="switch" aria-label="Dark mode" aria-checked="true" translate="no"><svg class="ico sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="ico moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a8 8 0 0 1-11-11 8.5 8.5 0 1 0 11 11Z"/></svg></button></header>
+<main tabindex="-1"><header class="bar"><div class="topname"><button class="menu" aria-label="Open workspace navigation" aria-controls="side" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-menu"></use></svg></button><span>Workspace</span><i>/</i><strong>Assistant</strong></div><button class="sourcebtn" data-docs aria-controls="sourceDrawer" aria-expanded="false" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-book"></use></svg> Documents <span class="count"></span></button><span class="demo-note" hidden>Local preview · Sample data</span><button id="langSwitch" class="quiet language-control" type="button" translate="no" lang="en" title="Switch to Persian" aria-label="Current language: English. Switch to Persian.">EN</button><button id="themeSwitch" class="theme-control" type="button" role="switch" aria-label="Dark mode" aria-checked="true" translate="no"><svg class="ico sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="ico moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a8 8 0 0 1-11-11 8.5 8.5 0 1 0 11 11Z"/></svg></button></header>
 <div class="scroll"><div class="inner">
 <section id="welcome"><div class="stage"><div class="intro"><div class="tag"><i class="dot"></i><span class="activity" role="status">Ready to chat</span></div><h1>Meet <em>HiBot.</em></h1><p>Your guide to bank policies, procedures, and product documents.</p></div>
 <button class="scene" aria-label="Greet HiBot"><span class="ring"></span><span class="ring second"></span><span class="actor"></span></button></div>
 <div class="group"><h2>Start a conversation</h2><div class="cards" id="cards"></div></div></section>
 <section id="thread" hidden><div class="threadhead avatarrow"><button class="face" aria-label="Greet HiBot"></button><div><strong id="threadTitle">HiBot</strong><span class="status activity" role="status">Ready to chat</span></div><div class="thread-actions"><button id="pin" class="quiet">Pin</button><button id="transcript" class="quiet">Download</button><button id="deleteChat" class="quiet">Delete</button></div></div><div id="messages" role="log" aria-label="Conversation"></div></section>
 </div></div>
-<form class="compose"><div class="box"><textarea aria-label="Message to HiBot" placeholder="Ask HiBot a question…" rows="2" dir="auto"></textarea><div class="tools"><button class="chip" type="button" data-docs aria-controls="sourceDrawer" aria-expanded="false" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-layers"></use></svg><span id="scope"></span></button><button class="quiet composer-demo" type="button" id="batchTool">Batch</button><button class="quiet composer-demo" type="button" id="mic">Demo dictation</button><button class="send" aria-label="Send message" disabled><svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></button></div></div>
+<form class="compose"><div class="box"><textarea aria-label="Message to HiBot" placeholder="Ask HiBot a question…" rows="2" dir="auto"></textarea><div class="tools"><button class="chip" type="button" data-docs aria-controls="sourceDrawer" aria-expanded="false" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-layers"></use></svg><span id="scope"></span><svg class="ico source-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><button class="quiet composer-demo" type="button" id="batchTool">Batch</button><button class="quiet composer-demo" type="button" id="mic">Demo dictation</button><button class="send" aria-label="Send message" disabled><svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></button></div></div>
 <div class="demo-actions" id="voice" hidden><span class="mini">Listening to sample audio…</span><button type="button" class="quiet" id="stopVoice">Stop</button><button type="button" class="quiet" id="cancelVoice">Cancel</button></div><div class="foot"><span>Local preview · Sample documents and replies</span><span><kbd>↵</kbd> Enter to send</span></div></form><div class="workspace-page" id="pages" hidden>
 <div class="workspace-content">
 <section id="knowledge" hidden>
@@ -511,9 +520,10 @@ const observer=new MutationObserver(records=>{
 function applyPreferences(){
   const root=document.documentElement;
   root.lang=locale;root.dataset.theme=theme;
-  $('#langSwitch').textContent=locale==='fa'?'EN':'فارسی';
-  $('#langSwitch').lang=locale==='fa'?'en':'fa';
-  $('#langSwitch').setAttribute('aria-label',locale==='fa'?'Switch to English':'تغییر زبان به فارسی');
+  $('#langSwitch').textContent=locale==='fa'?'فارسی':'EN';
+  $('#langSwitch').lang=locale;
+  $('#langSwitch').title=locale==='fa'?'تغییر زبان به انگلیسی':'Switch to Persian';
+  $('#langSwitch').setAttribute('aria-label',locale==='fa'?'زبان فعلی فارسی است. تغییر زبان به انگلیسی.':'Current language: English. Switch to Persian.');
   const dark=theme==='dark';
   $('#themeSwitch').setAttribute('aria-checked',String(dark));
   $('#themeSwitch').setAttribute('aria-label',locale==='fa'?'حالت تیره':'Dark mode');
@@ -709,21 +719,40 @@ $('.menu').onclick=()=>{
     $('.workspace-nav a').focus();
   }
 };
+$('#collapseSidebar').onclick=()=>{
+  if(!mobileSidebar.matches) $('.shell').classList.add('sidebar-collapsed');
+  closeHistory();
+  $('.menu').focus();
+};
 $('.shade').onclick=()=>{closeHistory();$('.menu').focus();};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#side').classList.contains('open')){closeHistory();$('.menu').focus();}});
 const sourceDrawer=$('#sourceDrawer');
 const sourceButtons=all('[data-docs]');
+const composerSources=$('.compose [data-docs]');
+function positionSourceDrawer(){
+  const anchor=composerSources.getBoundingClientRect();
+  const composer=$('.compose').getBoundingClientRect();
+  const bottom=anchor.top-8;
+  sourceDrawer.style.setProperty('--source-left',anchor.left+'px');
+  sourceDrawer.style.setProperty('--source-bottom',innerHeight-bottom+'px');
+  sourceDrawer.style.setProperty('--source-width',Math.min(420,composer.right-anchor.left)+'px');
+  sourceDrawer.style.setProperty('--source-height',Math.max(1,bottom-12)+'px');
+}
+window.addEventListener('resize',()=>{if(sourceDrawer.open)positionSourceDrawer();});
 let sourceTrigger;
 for (const button of sourceButtons) {
   button.onclick=()=>{
     sourceTrigger=button;
+    positionSourceDrawer();
     sourceDrawer.showModal();
     sourceButtons.forEach(trigger=>trigger.setAttribute('aria-expanded','true'));
   };
 }
 sourceDrawer.querySelector('.close').onclick=()=>sourceDrawer.close();
 sourceDrawer.addEventListener('click',event=>{
-  if(event.target===sourceDrawer && event.clientX<sourceDrawer.getBoundingClientRect().left) sourceDrawer.close();
+  if(event.target!==sourceDrawer)return;
+  const bounds=sourceDrawer.getBoundingClientRect();
+  if(event.clientX<bounds.left || event.clientX>bounds.right || event.clientY<bounds.top || event.clientY>bounds.bottom) sourceDrawer.close();
 });
 sourceDrawer.addEventListener('close',()=>{
   sourceButtons.forEach(trigger=>trigger.setAttribute('aria-expanded','false'));
