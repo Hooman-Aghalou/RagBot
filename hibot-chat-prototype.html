@@ -65,10 +65,15 @@
 </style><style>:root{color-scheme:dark}
 .bar .topname{margin-inline-end:auto;min-width:0}
 .bar{gap:12px}
-.preferences{display:flex;align-items:center;gap:3px;border:1px solid var(--line);border-radius:20px;padding:2px;flex:none}
-.preferences button{min-width:34px;height:30px;border-radius:15px;font-size:12px;color:var(--text)}
-.preferences button:hover{background:var(--surface)}
-#themeSwitch{font-size:19px;line-height:1}
+.language-control,.theme-control{flex:none}
+.language-control{width:52px;padding:5px 8px}
+.bar .sourcebtn{width:134px;flex:none;justify-content:center}
+.theme-control{position:relative;width:54px;height:30px;border:1px solid var(--line);border-radius:16px;background:var(--surface);display:flex;align-items:center;justify-content:space-between;padding:0 7px;color:var(--muted)}
+.theme-control .ico{width:13px;height:13px;position:relative;z-index:1}
+.theme-control::before{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:var(--gold);transition:transform .18s ease}
+.theme-control[aria-checked=true]::before{transform:translateX(24px)}
+.theme-control[aria-checked=false] .sun,.theme-control[aria-checked=true] .moon{color:var(--bg)}
+html[data-theme=light] .theme-control[aria-checked=false] .sun{color:white}
 html[data-theme=light]{color-scheme:light;--bg:#f3f2ee;--surface:#fffefa;--line:#ced1c8;--text:#18241c;--muted:#525c53;--gold:#73582c;--green:#146447}
 [data-theme=light] :is(.side,.box,.panel,.card,.session-card,.window,.field input,.field select,.field textarea){background:#fafaf5;color:var(--text);border-color:#bfc6ba}
 [data-theme=light] :is(.chip,.quiet,.field,.history button){color:#344738;border-color:#b9c2b5}
@@ -81,16 +86,29 @@ html[data-theme=light]{color-scheme:light;--bg:#f3f2ee;--surface:#fffefa;--line:
 [data-theme=light] textarea::placeholder{color:#687367}
 [data-theme=light] .scroll{background-blend-mode:screen,normal;background-color:#edede6}
 html[lang=fa]{font-family:Tahoma,"Segoe UI",sans-serif;--mono:Tahoma,"Segoe UI",sans-serif}
-[dir=rtl] :is(.card,.new,.sidefoot,.history button,.data-table td,.data-table th){text-align:start}
-[dir=rtl] :is(.intro h1,.page-head h1,.brand,.tag,.side h2,.group h2){letter-spacing:normal}
-[dir=rtl] .thread-actions,[dir=rtl] .tools .send,[dir=rtl] .bubble.user{margin-left:0;margin-inline-start:auto}
-[dir=rtl] .side{border-right:0;border-inline-end:1px solid var(--line)}
-[dir=rtl] .scene{left:0;right:auto}
-[dir=rtl] .intro{padding-left:0;padding-inline-start:clamp(18px,3vw,50px)}
-[dir=rtl] .citation{border-left:0;border-inline-start:2px solid var(--gold)}
-[dir=rtl] .stat strong{font-family:inherit}
-[dir=rtl] .heat{grid-template-columns:58px repeat(24,minmax(0,1fr))}
-@media(max-width:720px){[dir=rtl] .side{inset:0 0 0 auto}.bar{gap:5px;padding-inline:10px}.bar .demo-note{display:none}.topname strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar .sourcebtn{padding:6px}.preferences button{min-width:32px}}
+html[lang=fa] :is(.intro h1,.page-head h1,.brand,.tag,.side h2,.group h2){letter-spacing:normal}
+html[lang=fa] :is(h1,h2,h3,p,.bubble>div[dir],.card b,.card small,.history button span,.topname strong,.citation,option,.entry summary,.related summary){unicode-bidi:plaintext}
+html[lang=fa] .stat strong{font-family:inherit}
+.menu{display:grid;place-items:center;flex:none}
+@media(min-width:721px){
+  .shell.sidebar-collapsed{grid-template-columns:minmax(0,1fr)}
+  .sidebar-collapsed .side{display:none}
+}
+#sourceDrawer{
+  position:fixed;inset:0 0 0 auto;margin:0;width:min(420px,100%);max-width:100%;height:100%;max-height:none;
+  padding:0 24px 24px;border-radius:0;border-width:0 0 0 1px;overflow:auto;
+}
+#sourceDrawer[open]{animation:source-enter .22s ease-out}
+@keyframes source-enter{from{transform:translateX(100%)}}
+#sourceDrawer .panehead{position:sticky;top:0;background:inherit;padding:17px 0;border-bottom:1px solid var(--line);z-index:1}
+#sourceDrawer .field{display:grid;gap:8px;margin-top:12px;border:0;padding:0}
+#sourceDrawer h3{font-size:14px;margin:24px 0 6px}
+#sourceDrawer #sources label{cursor:pointer}
+@media(max-width:720px){
+  .bar{gap:5px;padding-inline:10px}.bar .demo-note,.bar .sourcebtn .ico{display:none}
+  .topname{gap:3px}.topname strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar .sourcebtn{width:88px;padding:6px 8px}.language-control{width:44px;padding-inline:5px}
+}
 </style></head>
 <body data-state="idle">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg"><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v17h18M7 16v-4m5 4V6m5 10V9"/></symbol><symbol id="i-like" viewBox="0 0 24 24"><path d="M7 10h-4v11h4zM9 20h9l3-10h-7l1-5q-1-4-3 0l-3 6z"/></symbol><symbol id="i-dislike" viewBox="0 0 24 24"><path d="M7 14h-4V3h4zM9 4h9l3 10h-7l1 5q-1 4-3 0l-3-6z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 8h12v13H8zM5 16H3V3h13v2"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -135,14 +153,14 @@ html[lang=fa]{font-family:Tahoma,"Segoe UI",sans-serif;--mono:Tahoma,"Segoe UI",
 <h2>Recent conversations</h2><select id="historyFilter" class="window history-filter" aria-label="Filter conversation history"><option>All conversations</option><option>Today</option><option>Yesterday</option><option>Last 7 days</option><option>Pinned</option></select><nav class="history" id="history" aria-label="Recent conversations"></nav>
 <a class="sidefoot" href="#login"><svg class="ico" aria-hidden="true"><use href="#i-id"></use></svg><span>Switch demo profile<small id="roleLabel"></small></span></a>
 </aside><button class="shade" aria-label="Close workspace navigation"></button>
-<main tabindex="-1"><header class="bar"><div class="topname"><button class="menu" aria-label="Open workspace navigation" aria-controls="side" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-menu"></use></svg></button><span>Workspace</span><i>/</i><strong>Assistant</strong></div><button class="sourcebtn" data-docs><svg class="ico" aria-hidden="true"><use href="#i-book"></use></svg> Documents <span class="count"></span></button><span class="demo-note" hidden>Local preview · Sample data</span><div class="preferences" translate="no"><button id="langSwitch" type="button" lang="fa" aria-label="تغییر زبان به فارسی">فارسی</button><button id="themeSwitch" type="button" aria-label="Switch to light mode">☀</button></div></header>
+<main tabindex="-1"><header class="bar"><div class="topname"><button class="menu" aria-label="Open workspace navigation" aria-controls="side" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-menu"></use></svg></button><span>Workspace</span><i>/</i><strong>Assistant</strong></div><button class="sourcebtn" data-docs aria-controls="sourceDrawer" aria-expanded="false" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-book"></use></svg> Documents <span class="count"></span></button><span class="demo-note" hidden>Local preview · Sample data</span><button id="langSwitch" class="quiet language-control" type="button" translate="no" lang="fa" aria-label="تغییر زبان به فارسی">فارسی</button><button id="themeSwitch" class="theme-control" type="button" role="switch" aria-label="Dark mode" aria-checked="true" translate="no"><svg class="ico sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="ico moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a8 8 0 0 1-11-11 8.5 8.5 0 1 0 11 11Z"/></svg></button></header>
 <div class="scroll"><div class="inner">
 <section id="welcome"><div class="stage"><div class="intro"><div class="tag"><i class="dot"></i><span class="activity" role="status">Ready to chat</span></div><h1>Meet <em>HiBot.</em></h1><p>Your guide to bank policies, procedures, and product documents.</p></div>
 <button class="scene" aria-label="Greet HiBot"><span class="ring"></span><span class="ring second"></span><span class="actor"></span></button></div>
 <div class="group"><h2>Start a conversation</h2><div class="cards" id="cards"></div></div></section>
 <section id="thread" hidden><div class="threadhead avatarrow"><button class="face" aria-label="Greet HiBot"></button><div><strong id="threadTitle">HiBot</strong><span class="status activity" role="status">Ready to chat</span></div><div class="thread-actions"><button id="pin" class="quiet">Pin</button><button id="transcript" class="quiet">Download</button><button id="deleteChat" class="quiet">Delete</button></div></div><div id="messages" role="log" aria-label="Conversation"></div></section>
 </div></div>
-<form class="compose"><div class="box"><textarea aria-label="Message to HiBot" placeholder="Ask HiBot a question…" rows="2" dir="auto"></textarea><div class="tools"><button class="chip" type="button" data-docs><svg class="ico" aria-hidden="true"><use href="#i-layers"></use></svg><span id="scope"></span></button><button class="quiet composer-demo" type="button" id="batchTool">Batch</button><button class="quiet composer-demo" type="button" id="mic">Demo dictation</button><button class="send" aria-label="Send message" disabled><svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></button></div></div>
+<form class="compose"><div class="box"><textarea aria-label="Message to HiBot" placeholder="Ask HiBot a question…" rows="2" dir="auto"></textarea><div class="tools"><button class="chip" type="button" data-docs aria-controls="sourceDrawer" aria-expanded="false" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-layers"></use></svg><span id="scope"></span></button><button class="quiet composer-demo" type="button" id="batchTool">Batch</button><button class="quiet composer-demo" type="button" id="mic">Demo dictation</button><button class="send" aria-label="Send message" disabled><svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></button></div></div>
 <div class="demo-actions" id="voice" hidden><span class="mini">Listening to sample audio…</span><button type="button" class="quiet" id="stopVoice">Stop</button><button type="button" class="quiet" id="cancelVoice">Cancel</button></div><div class="foot"><span>Local preview · Sample documents and replies</span><span><kbd>↵</kbd> Enter to send</span></div></form><div class="workspace-page" id="pages" hidden>
 <div class="workspace-content">
 <section id="knowledge" hidden>
@@ -175,7 +193,7 @@ html[lang=fa]{font-family:Tahoma,"Segoe UI",sans-serif;--mono:Tahoma,"Segoe UI",
 <section id="denied" hidden><header class="page-head"><h1>Access denied</h1><p id="deniedReason"></p><p>Contact a workspace administrator to request access.</p></header><div class="entry-actions"><a class="act" href="#chat">Return to assistant</a><a class="quiet" href="#login">Switch demo profile</a></div></section>
 </div></div>
 </main></div>
-<dialog class="panel" aria-labelledby="docsTitle"><div class="panehead"><h2 id="docsTitle">Documents</h2><button class="close" aria-label="Close documents">×</button></div><p>Select the sample documents HiBot can use.</p><label class="field">Search documents<input id="findDoc" type="search" placeholder="Search by title"></label><label class="field">Category<select id="docCategory"><option>All categories</option><option>Branch operations</option><option>Payments</option></select></label><h3>Available documents</h3><div id="sources"></div></dialog>
+<dialog class="panel" id="sourceDrawer" aria-labelledby="docsTitle"><div class="panehead"><h2 id="docsTitle">Documents</h2><button class="close" aria-label="Close documents">×</button></div><p>Select the sample documents HiBot can use.</p><label class="field">Search documents<input id="findDoc" type="search" placeholder="Search by title"></label><label class="field">Category<select id="docCategory"><option>All categories</option><option>Branch operations</option><option>Payments</option></select></label><h3>Available documents</h3><div id="sources"></div></dialog>
 <dialog class="panel" id="batch" aria-labelledby="batchTitle"><div class="panehead"><h2 id="batchTitle">Batch processing</h2><button class="quiet" id="closeBatch">Close</button></div><p>Sample file · branch-questions.csv</p><h3>Selected documents</h3><p id="batchDocs"></p><progress hidden id="batchProgress" max="3" aria-label="Questions processed"></progress><p id="batchStatus" role="status"></p><button class="act" id="batchRun">Process sample file</button> <button class="quiet" hidden id="batchDownload">Download results</button></dialog>
 <dialog class="panel editor" id="editor" aria-labelledby="editTitle"><form id="editForm"><h2 id="editTitle">Edit chunk</h2><div class="fields">
 <label class="field">Question<input id="chunkQuestion" required maxlength="220"></label>
@@ -409,6 +427,8 @@ const persian = {
   "Delete this sample chunk?": "این قطعه نمونه حذف شود؟",
   "Complete": "کامل",
   "Running": "در حال اجرا",
+  "Collapse workspace navigation": "جمع کردن منوی میز کار",
+  "Expand workspace navigation": "باز کردن منوی میز کار",
   "Paused": "متوقف",
   "this page": "این صفحه",
   "Daily query volume. Exact values in daily counts below.": "حجم پرسش‌های روزانه؛ مقادیر دقیق در جدول آمار روزانه آمده است.",
@@ -490,14 +510,14 @@ const observer=new MutationObserver(records=>{
 });
 function applyPreferences(){
   const root=document.documentElement;
-  root.lang=locale;root.dir=locale==='fa'?'rtl':'ltr';root.dataset.theme=theme;
+  root.lang=locale;root.dataset.theme=theme;
   $('#langSwitch').textContent=locale==='fa'?'EN':'فارسی';
   $('#langSwitch').lang=locale==='fa'?'en':'fa';
   $('#langSwitch').setAttribute('aria-label',locale==='fa'?'Switch to English':'تغییر زبان به فارسی');
   const dark=theme==='dark';
-  $('#themeSwitch').textContent=dark?'☀':'☾';
-  const nextTheme=locale==='fa'?(dark?'تغییر به حالت روشن':'تغییر به حالت تیره'):(dark?'Switch to light mode':'Switch to dark mode');
-  $('#themeSwitch').title=nextTheme;$('#themeSwitch').setAttribute('aria-label',nextTheme);
+  $('#themeSwitch').setAttribute('aria-checked',String(dark));
+  $('#themeSwitch').setAttribute('aria-label',locale==='fa'?'حالت تیره':'Dark mode');
+  $('#themeSwitch').title=locale==='fa'?'تغییر حالت روشن و تیره':'Toggle light and dark mode';
   localize(document.body);
   document.title=translate($('.topname strong').textContent)+' · NegahOrbit';
 }
@@ -532,7 +552,18 @@ function refresh(){
   $('.count').textContent = selected.size;
   input.placeholder = selected.size ? 'Ask HiBot a question…' : 'Select a document to ask HiBot…';
 }
-function closeHistory(){ $('#side').classList.remove('open'); $('.shade').classList.remove('open'); $('.menu').setAttribute('aria-expanded','false'); }
+const mobileSidebar=matchMedia('(max-width:720px)');
+function syncSidebarControl(){
+  const expanded=mobileSidebar.matches ? $('#side').classList.contains('open') : !$('.shell').classList.contains('sidebar-collapsed');
+  $('.menu').setAttribute('aria-expanded',String(expanded));
+  $('.menu').setAttribute('aria-label',expanded?'Collapse workspace navigation':'Expand workspace navigation');
+}
+function closeHistory(){
+  $('#side').classList.remove('open');
+  $('.shade').classList.remove('open');
+  syncSidebarControl();
+}
+mobileSidebar.addEventListener('change',closeHistory);
 function feedbackFor(message, body) {
   const meta = message[2] ||= {};
   const tools = element('div',undefined,'review-tools');
@@ -665,12 +696,39 @@ all('[aria-label="Greet HiBot"]').forEach(button=>button.onclick=()=>{
   if(pending)return; state('wave'); resetTimer=setTimeout(()=>state(input.value?'typing':'idle'),1100);
 });
 $('#newChat').onclick=()=>{openChat(null);input.focus();};
-$('.menu').onclick=()=>{$('#side').classList.add('open');$('.shade').classList.add('open');$('.menu').setAttribute('aria-expanded','true');$('.workspace-nav a').focus();};
-$('.shade').onclick=closeHistory;
+$('.menu').onclick=()=>{
+  if (!mobileSidebar.matches) {
+    $('.shell').classList.toggle('sidebar-collapsed');
+    syncSidebarControl();
+  } else if ($('#side').classList.contains('open')) {
+    closeHistory();
+  } else {
+    $('#side').classList.add('open');
+    $('.shade').classList.add('open');
+    syncSidebarControl();
+    $('.workspace-nav a').focus();
+  }
+};
+$('.shade').onclick=()=>{closeHistory();$('.menu').focus();};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#side').classList.contains('open')){closeHistory();$('.menu').focus();}});
-all('[data-docs]').forEach(button=>button.onclick=()=>$('dialog').showModal());
-$('.close').onclick=()=>$('dialog').close();
-$('dialog').onclick=e=>{if(e.target===$('dialog')&&!e.target.matches(':hover'))$('dialog').close();};
+const sourceDrawer=$('#sourceDrawer');
+const sourceButtons=all('[data-docs]');
+let sourceTrigger;
+for (const button of sourceButtons) {
+  button.onclick=()=>{
+    sourceTrigger=button;
+    sourceDrawer.showModal();
+    sourceButtons.forEach(trigger=>trigger.setAttribute('aria-expanded','true'));
+  };
+}
+sourceDrawer.querySelector('.close').onclick=()=>sourceDrawer.close();
+sourceDrawer.addEventListener('click',event=>{
+  if(event.target===sourceDrawer && event.clientX<sourceDrawer.getBoundingClientRect().left) sourceDrawer.close();
+});
+sourceDrawer.addEventListener('close',()=>{
+  sourceButtons.forEach(trigger=>trigger.setAttribute('aria-expanded','false'));
+  sourceTrigger?.focus();
+});
 refresh();
 const pageNames = {chat:'Assistant', knowledge:'Knowledge', analytics:'Analytics', coverage:'Knowledge coverage', users:'Users', login:'Sign in', denied:'Access denied'};
 const destinations = {chat:'chat', knowledge:'book', analytics:'chart', coverage:'layers', users:'id'};
