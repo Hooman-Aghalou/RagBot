@@ -62,6 +62,35 @@
   .page-head { column-gap: 8px }
   .page-head::after { width: 38px }
 }
+</style><style>:root{color-scheme:dark}
+.bar .topname{margin-inline-end:auto;min-width:0}
+.bar{gap:12px}
+.preferences{display:flex;align-items:center;gap:3px;border:1px solid var(--line);border-radius:20px;padding:2px;flex:none}
+.preferences button{min-width:34px;height:30px;border-radius:15px;font-size:12px;color:var(--text)}
+.preferences button:hover{background:var(--surface)}
+#themeSwitch{font-size:19px;line-height:1}
+html[data-theme=light]{color-scheme:light;--bg:#f3f2ee;--surface:#fffefa;--line:#ced1c8;--text:#18241c;--muted:#525c53;--gold:#73582c;--green:#146447}
+[data-theme=light] :is(.side,.box,.panel,.card,.session-card,.window,.field input,.field select,.field textarea){background:#fafaf5;color:var(--text);border-color:#bfc6ba}
+[data-theme=light] :is(.chip,.quiet,.field,.history button){color:#344738;border-color:#b9c2b5}
+[data-theme=light] :is(.new,.bubble.user,.workspace-nav a[aria-current=page],.history button[aria-current=true],.workspace-nav a:hover,.history button:hover,.review-tools button:hover,.review-tools [aria-pressed=true],.review-tools [data-saved=true],.citation,.sidefoot:hover){background:#dfe9df;color:#234b34}
+[data-theme=light] :is(.send,.act){background:#1b654b;color:white}
+[data-theme=light] .stage{color:#f2efe9;--green:#91d4af;--gold:#d8c39e}
+[data-theme=light] .chart{background:repeating-linear-gradient(to top,transparent 0 37px,#d6ddd3 38px 39px)}
+[data-theme=light] .chart i{background:#57856a}
+[data-theme=light] .heat span[title]{filter:brightness(.68)}
+[data-theme=light] textarea::placeholder{color:#687367}
+[data-theme=light] .scroll{background-blend-mode:screen,normal;background-color:#edede6}
+html[lang=fa]{font-family:Tahoma,"Segoe UI",sans-serif;--mono:Tahoma,"Segoe UI",sans-serif}
+[dir=rtl] :is(.card,.new,.sidefoot,.history button,.data-table td,.data-table th){text-align:start}
+[dir=rtl] :is(.intro h1,.page-head h1,.brand,.tag,.side h2,.group h2){letter-spacing:normal}
+[dir=rtl] .thread-actions,[dir=rtl] .tools .send,[dir=rtl] .bubble.user{margin-left:0;margin-inline-start:auto}
+[dir=rtl] .side{border-right:0;border-inline-end:1px solid var(--line)}
+[dir=rtl] .scene{left:0;right:auto}
+[dir=rtl] .intro{padding-left:0;padding-inline-start:clamp(18px,3vw,50px)}
+[dir=rtl] .citation{border-left:0;border-inline-start:2px solid var(--gold)}
+[dir=rtl] .stat strong{font-family:inherit}
+[dir=rtl] .heat{grid-template-columns:58px repeat(24,minmax(0,1fr))}
+@media(max-width:720px){[dir=rtl] .side{inset:0 0 0 auto}.bar{gap:5px;padding-inline:10px}.bar .demo-note{display:none}.topname strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar .sourcebtn{padding:6px}.preferences button{min-width:32px}}
 </style></head>
 <body data-state="idle">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg"><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v17h18M7 16v-4m5 4V6m5 10V9"/></symbol><symbol id="i-like" viewBox="0 0 24 24"><path d="M7 10h-4v11h4zM9 20h9l3-10h-7l1-5q-1-4-3 0l-3 6z"/></symbol><symbol id="i-dislike" viewBox="0 0 24 24"><path d="M7 14h-4V3h4zM9 4h9l3 10h-7l1 5q-1 4-3 0l-3-6z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 8h12v13H8zM5 16H3V3h13v2"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -106,7 +135,7 @@
 <h2>Recent conversations</h2><select id="historyFilter" class="window history-filter" aria-label="Filter conversation history"><option>All conversations</option><option>Today</option><option>Yesterday</option><option>Last 7 days</option><option>Pinned</option></select><nav class="history" id="history" aria-label="Recent conversations"></nav>
 <a class="sidefoot" href="#login"><svg class="ico" aria-hidden="true"><use href="#i-id"></use></svg><span>Switch demo profile<small id="roleLabel"></small></span></a>
 </aside><button class="shade" aria-label="Close workspace navigation"></button>
-<main tabindex="-1"><header class="bar"><div class="topname"><button class="menu" aria-label="Open workspace navigation" aria-controls="side" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-menu"></use></svg></button><span>Workspace</span><i>/</i><strong>Assistant</strong></div><button class="sourcebtn" data-docs><svg class="ico" aria-hidden="true"><use href="#i-book"></use></svg> Documents <span class="count"></span></button><span class="demo-note" hidden>Local preview · Sample data</span></header>
+<main tabindex="-1"><header class="bar"><div class="topname"><button class="menu" aria-label="Open workspace navigation" aria-controls="side" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-menu"></use></svg></button><span>Workspace</span><i>/</i><strong>Assistant</strong></div><button class="sourcebtn" data-docs><svg class="ico" aria-hidden="true"><use href="#i-book"></use></svg> Documents <span class="count"></span></button><span class="demo-note" hidden>Local preview · Sample data</span><div class="preferences" translate="no"><button id="langSwitch" type="button" lang="fa" aria-label="تغییر زبان به فارسی">فارسی</button><button id="themeSwitch" type="button" aria-label="Switch to light mode">☀</button></div></header>
 <div class="scroll"><div class="inner">
 <section id="welcome"><div class="stage"><div class="intro"><div class="tag"><i class="dot"></i><span class="activity" role="status">Ready to chat</span></div><h1>Meet <em>HiBot.</em></h1><p>Your guide to bank policies, procedures, and product documents.</p></div>
 <button class="scene" aria-label="Greet HiBot"><span class="ring"></span><span class="ring second"></span><span class="actor"></span></button></div>
@@ -155,6 +184,333 @@
 <script>
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
+const persian = {
+  "NegahOrbit": "نگاه اوربیت",
+  "AI Banking Orbit": "پلتفرم هوش مصنوعی بانکی",
+  "New conversation": "گفت‌وگوی جدید",
+  "Recent conversations": "گفت‌وگوهای اخیر",
+  "All conversations": "همه گفت‌وگوها",
+  "Today": "امروز",
+  "Yesterday": "دیروز",
+  "Last 7 days": "۷ روز اخیر",
+  "Pinned": "سنجاق‌شده",
+  "Switch demo profile": "تغییر حساب آزمایشی",
+  "Workspace": "میز کار",
+  "Assistant": "دستیار",
+  "Knowledge": "دانش",
+  "Analytics": "تحلیل‌ها",
+  "Users": "کاربران",
+  "Local preview · Sample data": "پیش‌نمایش محلی · داده‌های نمونه",
+  "Ready to chat": "آماده گفت‌وگو",
+  "Following your draft": "در حال دنبال کردن نوشته شما",
+  "Thinking…": "در حال فکر کردن…",
+  "Reply ready": "پاسخ آماده است",
+  "Hello there!": "سلام!",
+  "Meet": "آشنایی با",
+  "HiBot.": "های‌بات",
+  "HiBot": "های‌بات",
+  "Your guide to bank policies, procedures, and product documents.": "راهنمای شما برای مقررات، رویه‌ها و مستندات محصولات بانکی.",
+  "Start a conversation": "شروع گفت‌وگو",
+  "Pin": "سنجاق کردن",
+  "Unpin": "برداشتن سنجاق",
+  "Batch": "پردازش گروهی",
+  "Demo dictation": "گفتار به متن آزمایشی",
+  "Listening to sample audio…": "در حال شنیدن صدای نمونه…",
+  "Local preview · Sample documents and replies": "پیش‌نمایش محلی · اسناد و پاسخ‌های نمونه",
+  "Knowledge library": "کتابخانه دانش",
+  "Review the questions and answers behind HiBot’s guidance.": "پرسش‌ها و پاسخ‌های مورد استفاده های‌بات را مرور کنید.",
+  "Search chunks": "جست‌وجوی قطعه‌های دانش",
+  "Question or answer": "پرسش یا پاسخ",
+  "Reporting overview": "نمای کلی گزارش‌ها",
+  "Explore demand and response feedback across the sample workspace.": "تعداد درخواست‌ها و بازخورد پاسخ‌ها را در فضای کاری نمونه بررسی کنید.",
+  "Reporting window": "بازه گزارش",
+  "Last 30 days": "۳۰ روز اخیر",
+  "Last 14 days": "۱۴ روز اخیر",
+  "Download CSV": "دریافت CSV",
+  "Export snapshot": "دریافت نسخه گزارش",
+  "Queries per day": "پرسش‌ها به تفکیک روز",
+  "Read daily counts": "مشاهده آمار روزانه",
+  "Knowledge coverage": "پوشش دانش",
+  "Check a sample question set and inspect the gaps in its answers.": "پرسش‌های نمونه را بررسی کنید و موارد بدون پاسخ را بیابید.",
+  "New check": "بررسی جدید",
+  "Question set": "مجموعه پرسش‌ها",
+  "Branch onboarding": "افتتاح حساب در شعبه",
+  "Payment support": "پشتیبانی پرداخت",
+  "Run sample check": "اجرای بررسی نمونه",
+  "Checks": "بررسی‌ها",
+  "Results": "نتایج",
+  "Show": "نمایش",
+  "All results": "همه نتایج",
+  "Answered": "پاسخ داده شده",
+  "Not answered": "بدون پاسخ",
+  "Stop check": "توقف بررسی",
+  "Resume check": "ادامه بررسی",
+  "Workspace users": "کاربران میز کار",
+  "Assign roles to sample staff accounts.": "برای حساب‌های نمونه کارکنان نقش تعیین کنید.",
+  "Staff directory": "فهرست کارکنان",
+  "Add a demo user": "افزودن کاربر آزمایشی",
+  "Display name": "نام نمایشی",
+  "Welcome to NegahOrbit.": "به نگاه اوربیت خوش آمدید.",
+  "Choose a demo profile to enter the bank knowledge workspace.": "برای ورود به فضای دانش بانک یک حساب آزمایشی انتخاب کنید.",
+  "Sign in to the preview": "ورود به پیش‌نمایش",
+  "Demo password": "گذرواژه آزمایشی",
+  "Show demo password": "نمایش گذرواژه آزمایشی",
+  "Demo profile": "حساب آزمایشی",
+  "Administrator": "مدیر سامانه",
+  "Staff member": "کارمند",
+  "Enter workspace": "ورود به میز کار",
+  "Access denied": "دسترسی مجاز نیست",
+  "Contact a workspace administrator to request access.": "برای درخواست دسترسی با مدیر سامانه تماس بگیرید.",
+  "Return to assistant": "بازگشت به دستیار",
+  "Select the sample documents HiBot can use.": "اسناد نمونه در دسترس های‌بات را انتخاب کنید.",
+  "Search documents": "جست‌وجوی اسناد",
+  "All categories": "همه دسته‌ها",
+  "Branch operations": "عملیات شعبه",
+  "Payments": "پرداخت‌ها",
+  "Sample file · branch-questions.csv": "فایل نمونه · branch-questions.csv",
+  "Process sample file": "پردازش فایل نمونه",
+  "Download results": "دریافت نتایج",
+  "Edit chunk": "ویرایش قطعه",
+  "Delete chunk": "حذف قطعه",
+  "Version history": "تاریخچه نسخه‌ها",
+  "Account opening": "افتتاح حساب",
+  "Explore onboarding": "مراحل افتتاح حساب",
+  "Account opening guide": "راهنمای افتتاح حساب",
+  "Card services": "خدمات کارت",
+  "Find card procedures": "رویه‌های خدمات کارت",
+  "Card services handbook": "راهنمای خدمات کارت",
+  "Transfer policies": "مقررات انتقال وجه",
+  "Look up payment rules": "بررسی مقررات پرداخت",
+  "Transfer policy overview": "راهنمای مقررات انتقال وجه",
+  "Replacing a damaged card": "تعویض کارت آسیب‌دیده",
+  "A customer’s debit card is damaged. Where should I start?": "کارت بانکی مشتری آسیب دیده است. از کجا شروع کنم؟",
+  "How can the branch track the replacement?": "شعبه چطور می‌تواند صدور کارت جایگزین را پیگیری کند؟",
+  "Open Card maintenance in the Card services handbook and choose Damaged card replacement. The sample procedure starts with verifying the customer’s identity and recording the reason for replacement.": "در راهنمای خدمات کارت، بخش «نگهداری کارت» را باز کنید و «تعویض کارت آسیب‌دیده» را انتخاب کنید. در این رویه نمونه، ابتدا هویت مشتری تأیید و دلیل تعویض ثبت می‌شود.",
+  "Use the reference from the replacement request to open its status history. The example shows three stages: request received, card issued, and ready for collection.": "با شماره پیگیری درخواست تعویض، تاریخچه وضعیت را باز کنید. این نمونه سه مرحله دارد: دریافت درخواست، صدور کارت و آماده تحویل.",
+  "What does the account opening guide cover?": "راهنمای افتتاح حساب چه موضوعاتی را پوشش می‌دهد؟",
+  "Where can I find card replacement steps?": "مراحل تعویض کارت را کجا پیدا کنم؟",
+  "What topics are in the transfer policy?": "مقررات انتقال وجه شامل چه موضوعاتی است؟",
+  "The sample guide has three sections: preparing identification, completing the application, and reviewing the submission.": "راهنمای نمونه سه بخش دارد: آماده‌سازی مدارک هویتی، تکمیل درخواست و بررسی درخواست ثبت‌شده.",
+  "The sample handbook groups replacement requests under Card maintenance. That section covers reporting a damaged card and tracking a replacement.": "در راهنمای نمونه، درخواست‌های تعویض در بخش نگهداری کارت آمده‌اند. این بخش گزارش خرابی کارت و پیگیری کارت جایگزین را توضیح می‌دهد.",
+  "The sample overview organizes transfers by payment type, processing window, and review requirements.": "این راهنمای نمونه انتقال‌های وجه را بر اساس نوع پرداخت، بازه پردازش و الزامات بررسی دسته‌بندی می‌کند.",
+  "Can a joint application be saved midway?": "آیا می‌توان درخواست مشترک را پیش از تکمیل ذخیره کرد؟",
+  "Can I recall a scheduled payment?": "آیا می‌توانم پرداخت زمان‌بندی‌شده را لغو کنم؟",
+  "Where are review requirements listed?": "الزامات بررسی در کدام بخش آمده است؟",
+  "Ask HiBot a question…": "پرسش خود را از های‌بات بپرسید…",
+  "Select a document to ask HiBot…": "برای پرسیدن سؤال یک سند انتخاب کنید…",
+  "Select a document": "انتخاب سند",
+  "Comment on this answer": "نظر درباره این پاسخ",
+  "What should we keep or improve?": "کدام بخش مفید بود یا نیاز به بهبود دارد؟",
+  "Like": "پسندیدم",
+  "Dislike": "نپسندیدم",
+  "Comment": "نظر",
+  "Copy": "کپی",
+  "Feedback saved": "بازخورد ذخیره شد",
+  "Feedback removed": "بازخورد حذف شد",
+  "Comment saved": "نظر ذخیره شد",
+  "Comment removed": "نظر حذف شد",
+  "Copied": "کپی شد",
+  "Select the answer text to copy it.": "برای کپی، متن پاسخ را انتخاب کنید.",
+  "Save comment": "ذخیره نظر",
+  "Related questions": "پرسش‌های مرتبط",
+  "Demo ticket received": "درخواست آزمایشی ثبت شد",
+  "Submit demo ticket": "ثبت درخواست آزمایشی",
+  "No conversations in this view.": "در این بخش گفت‌وگویی وجود ندارد.",
+  "You": "شما",
+  "Source": "منبع",
+  "No chunks match this search.": "قطعه‌ای مطابق جست‌وجو یافت نشد.",
+  "Feedback outcomes": "نتیجه بازخوردها",
+  "Helpful": "مفید",
+  "Unhelpful": "غیرمفید",
+  "Unrated": "بدون امتیاز",
+  "Query states": "وضعیت پرسش‌ها",
+  "Completed": "تکمیل‌شده",
+  "Failed": "ناموفق",
+  "Conversation depth": "تعداد نوبت‌های گفت‌وگو",
+  "1 turn": "۱ نوبت",
+  "2 turns": "۲ نوبت",
+  "3 turns": "۳ نوبت",
+  "4+ turns": "۴ نوبت یا بیشتر",
+  "Completion duration": "زمان تکمیل پاسخ",
+  "Under 5 s": "کمتر از ۵ ثانیه",
+  "5–14 s": "۵ تا ۱۴ ثانیه",
+  "15 s or more": "۱۵ ثانیه یا بیشتر",
+  "Users who queried per day": "کاربران پرسشگر به تفکیک روز",
+  "Weekday comparison": "مقایسه روزهای هفته",
+  "Query volume in the latest two seven-day windows.": "تعداد پرسش‌ها در دو بازه هفت‌روزه اخیر.",
+  "Week ending": "پایان هفته",
+  "Sun": "یکشنبه",
+  "Mon": "دوشنبه",
+  "Tue": "سه‌شنبه",
+  "Wed": "چهارشنبه",
+  "Thu": "پنجشنبه",
+  "Fri": "جمعه",
+  "Sat": "شنبه",
+  "Activity by weekday and hour": "فعالیت بر اساس روز و ساعت",
+  "Hourly query counts · UTC": "تعداد پرسش‌ها در هر ساعت · زمان جهانی",
+  "Read hourly counts": "مشاهده آمار ساعتی",
+  "Queries": "پرسش‌ها",
+  "Users who queried": "کاربران پرسشگر",
+  "Average completion": "میانگین زمان پاسخ",
+  "Rated responses": "پاسخ‌های ارزیابی‌شده",
+  "Indexed documents": "اسناد نمایه‌شده",
+  "November": "نوامبر",
+  "Sessions": "نشست‌ها",
+  "Positive": "مثبت",
+  "Negative": "منفی",
+  "View results": "مشاهده نتایج",
+  "Viewing results": "در حال نمایش نتایج",
+  "Waiting": "در انتظار",
+  "Draft FAQ suggestion": "تهیه پیش‌نویس پرسش متداول",
+  "No rows match this result.": "ردیفی با این نتیجه یافت نشد.",
+  "Moderator": "ناظر",
+  "Analytics viewer": "مشاهده‌گر تحلیل‌ها",
+  "Knowledge editor": "ویراستار دانش",
+  "Dashboard viewer": "مشاهده‌گر داشبورد",
+  "Enter a display name.": "نام نمایشی را وارد کنید.",
+  "That username is already in the demo directory.": "این نام کاربری از قبل در فهرست وجود دارد.",
+  "Choose a document in the chat composer first.": "ابتدا در بخش نوشتن پیام یک سند انتخاب کنید.",
+  "Processing 3 sample questions…": "در حال پردازش ۳ پرسش نمونه…",
+  "3 of 3 questions processed.": "هر ۳ پرسش پردازش شد.",
+  "Sign in": "ورود",
+  "Employee ID": "شناسه کارمندی",
+  "Document": "سند",
+  "Batch processing": "پردازش گروهی",
+  "Documents": "اسناد",
+  "Available documents": "اسناد موجود",
+  "Selected documents": "اسناد انتخابی",
+  "Question": "پرسش",
+  "Answer": "پاسخ",
+  "Save chunk": "ذخیره قطعه",
+  "Add chunk": "افزودن قطعه",
+  "Delete": "حذف",
+  "Download": "دریافت",
+  "Cancel": "انصراف",
+  "Close": "بستن",
+  "Stop": "توقف",
+  "Category": "دسته",
+  "Username": "نام کاربری",
+  "Role": "نقش",
+  "Email": "ایمیل",
+  "Add user": "افزودن کاربر",
+  "Enter to send": "ارسال با Enter",
+  "Filter conversation history": "فیلتر تاریخچه گفت‌وگو",
+  "Greet HiBot": "سلام به های‌بات",
+  "Open workspace navigation": "باز کردن منوی میز کار",
+  "Close workspace navigation": "بستن منوی میز کار",
+  "Workspace sidebar": "نوار کناری میز کار",
+  "Workspace pages": "صفحه‌های میز کار",
+  "Search by title": "جست‌وجو بر اساس عنوان",
+  "Message to HiBot": "پیام به های‌بات",
+  "Send message": "ارسال پیام",
+  "Conversation": "گفت‌وگو",
+  "Close documents": "بستن اسناد",
+  "Delete this demo conversation?": "این گفت‌وگوی آزمایشی حذف شود؟",
+  "Delete this sample chunk?": "این قطعه نمونه حذف شود؟",
+  "Complete": "کامل",
+  "Running": "در حال اجرا",
+  "Paused": "متوقف",
+  "this page": "این صفحه",
+  "Daily query volume. Exact values in daily counts below.": "حجم پرسش‌های روزانه؛ مقادیر دقیق در جدول آمار روزانه آمده است.",
+  "Questions processed": "پرسش‌های پردازش‌شده",
+  "Use letters, numbers, dots, underscores or hyphens": "از حروف لاتین، عدد، نقطه، زیرخط یا خط تیره استفاده کنید.",
+  "e.g. Sam Rivera": "برای نمونه: سام ریورا"
+};
+const prefKey = 'negahorbit.prototype.';
+function preference(key, fallback) {
+  try { return localStorage.getItem(prefKey+key) || fallback; } catch { return fallback; }
+}
+let locale = preference('language','en')==='fa' ? 'fa' : 'en';
+let theme = preference('theme','dark')==='light' ? 'light' : 'dark';
+const digits = text => String(text).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+function translate(text) {
+  if(locale !== 'fa' || !text) return text;
+  const word=text.trim();
+  let value=persian[word];
+  if(value===undefined){
+    const patterns=[
+      [/^(\d+) sources? selected$/,(_,n)=>digits(n)+' سند انتخاب شده'],
+      [/^Check (\d+) · (.+)$/,(_,n,status)=>'بررسی '+digits(n)+' · '+translate(status)],
+      [/^Results · Check (\d+)$/,(_,n)=>'نتایج بررسی '+digits(n)],
+      [/^([\d /]+) checked$/,(_,n)=>digits(n)+' بررسی شد'],
+      [/^Restore version (\d+)$/,(_,n)=>'بازیابی نسخه '+digits(n)],
+      [/^Version (\d+)(?: · (.+))?$/,(_,n,q)=>'نسخه '+digits(n)+(q?' · '+translate(q):'')],
+      [/^Source · ([^,]+)(.*)$/,(_,name,section)=>'منبع · '+translate(name)+digits(section)],
+      [/^(\d+)( November| Nov)$/,(_,n)=>digits(n)+' نوامبر'],
+      [/^([\d.]+) s$/,(_,n)=>digits(n)+' ثانیه'],
+      [/^([\d–]+) November 2026 · UTC$/,(_,n)=>digits(n)+' نوامبر ۲۰۲۶ · زمان جهانی'],
+      [/^(\d+) Nov · (\d+) (queries|users)$/,(_,d,n,kind)=>digits(d)+' نوامبر · '+digits(n)+(kind==='users'?' کاربر':' پرسش')],
+      [/^([A-Z][a-z]{2}) (\d+):00 · (\d+) queries$/,(_,day,h,n)=>translate(day)+' '+digits(h)+':۰۰ · '+digits(n)+' پرسش'],
+      [/^([A-Z][a-z]{2}) · (\d+h: .*)$/,(_,day,counts)=>translate(day)+' · '+digits(counts.replaceAll('h:', ' ساعت:'))],
+      [/^This demo profile does not have access to (.+)\.$/,(_,page)=>'این حساب آزمایشی به '+translate(page)+' دسترسی ندارد.'],
+      [/^(.+) added to the demo directory\.$/,(_,name)=>name+' به فهرست آزمایشی اضافه شد.'],
+      [/^FAQ draft · (.+) Confirm the procedure with the policy owner before publishing\.$/,(_,q)=>'پیش‌نویس · '+translate(q)+' پیش از انتشار، رویه را با مسئول مربوط بررسی کنید.'],
+      [/^For this preview, I can walk you through (.+)\. Which topic would you like to explore\?$/,(_,topics)=>'در این پیش‌نمایش می‌توانم درباره '+topics.split(', ').map(t=>translate(t[0].toUpperCase()+t.slice(1))).join('، ')+' راهنمایی کنم. کدام موضوع را انتخاب می‌کنید؟'],
+      [/^★ (.+)$/,(_,title)=>'★ '+translate(title)],
+      [/^[\d,.]+$/,n=>digits(n)],
+    ];
+    for(const [pattern,format] of patterns) {
+      if(pattern.test(word)){value=word.replace(pattern,format);break;}
+    }
+  }
+  return value===undefined ? text : text.replace(word,()=>value);
+}
+// Track rendered strings separately from option values, draft input, and application data.
+const textBindings=new WeakMap(), attributeBindings=new WeakMap();
+const translatedAttributes=['title','placeholder','aria-label'];
+function renderBinding(bindings,key,current,write){
+  const previous=bindings.get(key);
+  const source=previous && previous.display===current ? previous.source : current;
+  const display=translate(source);
+  if(display!==current)write(display);
+  if(display!==source)bindings.set(key,{source,display});
+  else bindings.delete(key);
+}
+function localize(node){
+  if(node.nodeType===Node.TEXT_NODE){
+    if(node.parentElement?.closest('script,style,textarea,[translate=no]') || !node.data.trim())return;
+    renderBinding(textBindings,node,node.data,v=>node.data=v);
+    return;
+  }
+  if(!(node instanceof Element)||node.matches('script,style,svg,textarea[translate=no],[translate=no]'))return;
+  if(node.tagName==='OPTION'&&!node.hasAttribute('value'))node.value=node.textContent;
+  let attrs=attributeBindings.get(node);
+  for(const name of translatedAttributes){
+    if(!node.hasAttribute(name))continue;
+    if(!attrs){attrs=new Map();attributeBindings.set(node,attrs);}
+    renderBinding(attrs,name,node.getAttribute(name),v=>node.setAttribute(name,v));
+  }
+  for(const child of node.childNodes)localize(child);
+}
+const observer=new MutationObserver(records=>{
+  for(const record of records){
+    if(record.type==='childList') record.addedNodes.forEach(localize);
+    else localize(record.target);
+  }
+});
+function applyPreferences(){
+  const root=document.documentElement;
+  root.lang=locale;root.dir=locale==='fa'?'rtl':'ltr';root.dataset.theme=theme;
+  $('#langSwitch').textContent=locale==='fa'?'EN':'فارسی';
+  $('#langSwitch').lang=locale==='fa'?'en':'fa';
+  $('#langSwitch').setAttribute('aria-label',locale==='fa'?'Switch to English':'تغییر زبان به فارسی');
+  const dark=theme==='dark';
+  $('#themeSwitch').textContent=dark?'☀':'☾';
+  const nextTheme=locale==='fa'?(dark?'تغییر به حالت روشن':'تغییر به حالت تیره'):(dark?'Switch to light mode':'Switch to dark mode');
+  $('#themeSwitch').title=nextTheme;$('#themeSwitch').setAttribute('aria-label',nextTheme);
+  localize(document.body);
+  document.title=translate($('.topname strong').textContent)+' · NegahOrbit';
+}
+function savePreference(key,value){
+  try{localStorage.setItem(prefKey+key,value);}catch{}
+}
+$('#langSwitch').onclick=()=>{
+  locale=locale==='fa'?'en':'fa';savePreference('language',locale);applyPreferences();
+};
+$('#themeSwitch').onclick=()=>{
+  theme=theme==='dark'?'light':'dark';savePreference('theme',theme);applyPreferences();
+};
+
 const samples = [
   {title:'Account opening', subtitle:'Explore onboarding', icon:'id', doc:'Account opening guide', question:'What does the account opening guide cover?', answer:'The sample guide has three sections: preparing identification, completing the application, and reviewing the submission.'},
   {title:'Card services', subtitle:'Find card procedures', icon:'card', doc:'Card services handbook', question:'Where can I find card replacement steps?', answer:'The sample handbook groups replacement requests under Card maintenance. That section covers reporting a damaged card and tracking a replacement.'},
@@ -240,6 +596,7 @@ function renderHistory(){
   const filter=$('#historyFilter').value;
   [...sessions].sort((a,b)=>Number(Boolean(b.pinned))-Number(Boolean(a.pinned))).filter(s=>filter==='All conversations'||filter==='Last 7 days'||(filter==='Pinned'?s.pinned:filter===(s.day||'Today'))).forEach(session => {
     const button = document.createElement('button'); button.innerHTML = icon('chat')+'<span></span>';
+    if(!sessionExamples.has(session.messages[0]))button.lastChild.translate=false;
     button.lastChild.textContent = (session.pinned?"★ ":"")+session.title; button.setAttribute('aria-current',String(current===session));
     button.onclick = () => openChat(session); nav.append(button);
   });
@@ -247,13 +604,14 @@ function renderHistory(){
 }
 function renderMessages(){
   $('#pin').textContent=current?.pinned?'Unpin':'Pin';
+  $('#threadTitle').translate=!current || sessionExamples.has(current.messages[0]);
   $('#threadTitle').textContent=current?.title||'HiBot';
   $('#messages').replaceChildren();
   for(const message of current?.messages || []){
     const [user,content]=message;
     const bubble = document.createElement('div'); bubble.className = 'bubble'+(user?' user':'');
     const label = document.createElement('span'); label.className = 'by'; label.textContent = user?'You':'HiBot';
-    const body = document.createElement('div'); body.dir='auto'; body.textContent=content;
+    const body = document.createElement('div'); if(user && !sessionExamples.has(message))body.translate=false; body.dir='auto'; body.textContent=content;
     if(!user){
       const [answer,source]=content.split('\n\nSource · ');
       body.textContent=answer;
@@ -276,7 +634,7 @@ function openChat(session){
 for(const sample of samples){
   const card=document.createElement('button'); card.className='card';
   card.innerHTML='<span class="cardtop">'+icon(sample.icon)+icon('arrow')+'</span><b>'+sample.title+'</b><small>'+sample.subtitle+'</small>';
-  card.onclick=()=>{input.value=sample.question; input.focus(); state('typing'); refresh();};
+  card.onclick=()=>{input.value=translate(sample.question); input.focus(); state('typing'); refresh();};
   $('#cards').append(card);
   const row=document.createElement('label'), check=document.createElement('input');
   check.type='checkbox'; check.checked=true;
@@ -291,8 +649,8 @@ $('.compose').onsubmit=event=>{
   $('#thread').hidden=false; $('#welcome').hidden=true; renderHistory(); renderMessages(); state('thinking');
   const normalize = text => text.trim().toLowerCase();
   const answers = docs.flatMap(doc => library[samples.indexOf(doc)].map(chunk => ({doc, ...chunk.versions.at(-1)})));
-  const match = answers.find(item => normalize(item.question) === normalize(question))
-    || answers.find(item => normalize(question).includes(normalize(item.doc.title.split(' ')[0])));
+  const match = answers.find(item => [item.question,translate(item.question),persian[item.question]].some(q=>q && normalize(q)===normalize(question)))
+    || answers.find(item => [item.doc.title.split(' ')[0],persian[item.doc.title]].some(key=>key && normalize(question).includes(normalize(key))));
   session.timer=setTimeout(()=>{
     const reply=match ? match.answer+'\n\nSource · '+match.doc.doc :
       'For this preview, I can walk you through '+docs.map(s=>s.title.toLowerCase()).join(', ')+'. Which topic would you like to explore?';
@@ -313,7 +671,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#side').classLis
 all('[data-docs]').forEach(button=>button.onclick=()=>$('dialog').showModal());
 $('.close').onclick=()=>$('dialog').close();
 $('dialog').onclick=e=>{if(e.target===$('dialog')&&!e.target.matches(':hover'))$('dialog').close();};
-renderHistory(); refresh();
+refresh();
 const pageNames = {chat:'Assistant', knowledge:'Knowledge', analytics:'Analytics', coverage:'Knowledge coverage', users:'Users', login:'Sign in', denied:'Access denied'};
 const destinations = {chat:'chat', knowledge:'book', analytics:'chart', coverage:'layers', users:'id'};
 let demoRole = 'admin';
@@ -348,7 +706,7 @@ function route() {
   $('.shell').classList.toggle('standalone', page === 'login');
   $('.topname strong').textContent = pageNames[page];
   $('.topname>span').textContent = page === 'login' ? 'NegahOrbit' : 'Workspace';
-  document.title = pageNames[page]+' · NegahOrbit';
+  document.title = translate(pageNames[page])+' · NegahOrbit';
   for (const node of all('.scroll,.compose,.bar [data-docs],#newChat,#history,#historyFilter,.side h2')) node.hidden = !chat;
   $('#pages').hidden = chat;
   $('.demo-note').hidden = chat;
@@ -403,11 +761,11 @@ function drawKnowledge() {
   const term = $('#kbSearch').value.trim().toLowerCase();
   for (const chunk of chunksForDoc()) {
     const latest = chunk.versions.at(-1);
-    if (!(latest.question+' '+latest.answer).toLowerCase().includes(term)) continue;
+    if (![latest.question,latest.answer,translate(latest.question),translate(latest.answer)].join(' ').toLowerCase().includes(term)) continue;
     const row = element('article',undefined,'entry');
     row.append(element('span','Version '+chunk.versions.length,'mini'),element('h3',latest.question),element('p',latest.answer));
     row.append(action('Edit chunk',()=>editChunk(chunk)),action('Delete chunk',()=>{
-      if(confirm('Delete this sample chunk?')){const chunks=chunksForDoc();chunks.splice(chunks.indexOf(chunk),1);drawKnowledge();}
+      if(confirm(translate('Delete this sample chunk?'))){const chunks=chunksForDoc();chunks.splice(chunks.indexOf(chunk),1);drawKnowledge();}
     }));
     if (chunk.versions.length > 1) {
       const versions = element('details',undefined,'entry');
@@ -643,7 +1001,7 @@ $('#profile').onchange=()=>$('#demoId').value='orbit.'+$('#profile').value;
 $('#pauseRun').onclick=()=>{viewed.status=viewed.status==='Paused'?'Running':'Paused';drawRuns();};
 function csvText(rows){return rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');}
 $('#runExport').onclick=()=>downloadDemo('coverage-results.csv',csvText([['Question','Status','Source'],...viewed.rows.map((r,i)=>[r.question,i>=viewed.done?'Waiting':r.source?'Answered':'Not answered',r.source])]),'text/csv');
-$('#deleteChat').onclick=()=>{if(!confirm('Delete this demo conversation?'))return;clearTimeout(current.timer);sessions.splice(sessions.indexOf(current),1);openChat(null);};
+$('#deleteChat').onclick=()=>{if(!confirm(translate('Delete this demo conversation?')))return;clearTimeout(current.timer);sessions.splice(sessions.indexOf(current),1);openChat(null);};
 let batchTimer,batchRows=[];
 $('#batchTool').onclick=()=>{
   $('#batchDocs').textContent=[...selected].map(d=>d.doc).join(' · ')||'Choose a document in the chat composer first.';
@@ -688,8 +1046,11 @@ sessions[0].messages=[
  [true,'How can the branch track the replacement?'],
  [false,'Use the reference from the replacement request to open its status history. The example shows three stages: request received, card issued, and ready for collection.\n\nSource · Card services handbook, §4.3']
 ];
+const sessionExamples=new Set(sessions.flatMap(session=>session.messages));
 openChat(sessions[0]);
 $('.scroll').scrollTop=0;
 route();
+applyPreferences();
+observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:translatedAttributes});
 </script>
 </body></html>
