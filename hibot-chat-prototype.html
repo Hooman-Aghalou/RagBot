@@ -19,8 +19,11 @@
 @media(max-width:500px){.stats{gap:6px}.stat{padding:12px 8px}.stat strong{font-size:26px}.demo-note{font-size:10px}.tools-row>.field{flex:1 1 150px}.side{padding-top:15px}.brand{margin-bottom:14px}.workspace-nav{margin-bottom:12px}.side h2{margin-top:18px}}
 </style>
 <style>
-.review-tools,.thread-actions{display:flex;flex-wrap:wrap;align-items:center;gap:5px}.review-tools{margin-top:14px}.review-tools button{padding:6px;border-color:transparent}.review-tools button:hover,.review-tools [aria-pressed=true],.review-tools [data-saved=true]{color:var(--gold);background:#30372c}.review-tools svg{width:16px;height:16px}.related{margin-top:10px;font-size:12px;color:var(--muted);white-space:normal}.related details{margin:8px}.related summary,summary{cursor:pointer}.comment-editor textarea{margin:8px 0;background:var(--bg);border:1px solid var(--line);border-radius:7px}.threadhead>div{min-width:0}.threadhead strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.thread-actions{margin-left:auto;flex-shrink:0}.thread-actions button,.composer-demo{font-size:11px;padding:5px 8px}.threadhead .face{flex-shrink:0}.bubble:not(.user){border:1px solid var(--line)}#dashboardDetails{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}#dashboardDetails .paper{margin:0}.wide{grid-column:1/-1}.measure{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:10px;margin:12px 0;font-size:13px;color:var(--muted)}meter{width:100%;accent-color:var(--green)}.heat{display:grid;grid-template-columns:32px repeat(24,1fr);gap:2px;margin:15px 0;font:10px var(--mono)}.heat span{min-height:15px}.chart.compact{height:76px;margin-bottom:8px}.threadhead{flex-wrap:wrap}.threadhead>div:nth-child(2){flex:1}.history-filter{width:100%;margin:5px 0}.stats{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}.composer-demo{margin-left:6px}.demo-actions{display:flex;flex-wrap:wrap;gap:5px}.bubble{max-width:min(90%,720px)}@media(max-width:650px){#dashboardDetails{grid-template-columns:1fr}.thread-actions{width:100%;margin-left:50px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.heat{gap:1px}}
-</style><style>.tools{justify-content:flex-start;gap:6px}.tools .voice-button{margin-inline-start:auto;display:grid;place-items:center;width:35px;height:35px;flex:none;border:1px solid var(--line);border-radius:50%;color:var(--muted)}.voice-button:hover{color:var(--gold);background:var(--surface)}.tools .send{flex:none}.citation{display:inline-block;color:var(--gold);font:11px/1.5 var(--mono);background:#252820;border-radius:6px;padding:5px 8px;margin-top:10px}.review-tools{border-top:1px solid var(--line);padding-top:6px}.bubble .by{font-size:12px}.panel select{max-width:100%}</style><style>
+.review-tools,.thread-actions{display:flex;flex-wrap:wrap;align-items:center;gap:5px}.review-tools{margin-top:14px}.review-tools button{padding:6px;border-color:transparent}.review-tools button:hover,.review-tools [aria-pressed=true],.review-tools [data-saved=true]{color:var(--gold);background:#30372c}.review-tools svg{width:16px;height:16px}.related{margin-top:10px;font-size:12px;color:var(--muted);white-space:normal}.related details{margin:8px}.related summary,summary{cursor:pointer}.comment-editor textarea{margin:8px 0;background:var(--bg);border:1px solid var(--line);border-radius:7px}.threadhead>div{min-width:0}.threadhead strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.thread-actions{margin-left:auto;flex-shrink:0}.thread-actions button,.composer-demo{font-size:11px;padding:5px 8px}.threadhead .face{flex-shrink:0}.bubble:not(.user){border:1px solid var(--line)}#dashboardDetails{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}#dashboardDetails .paper{margin:0}.wide{grid-column:1/-1}.measure{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:10px;margin:12px 0;font-size:13px;color:var(--muted)}meter{width:100%;accent-color:var(--green)}.heat{display:grid;grid-template-columns:32px repeat(24,1fr);gap:2px;margin:15px 0;font:10px var(--mono)}.heat span{min-height:15px}.chart.compact{height:76px;margin-bottom:8px}.threadhead{flex-wrap:wrap}.threadhead>div:nth-child(2){flex:1}.history-filter{width:100%;margin:5px 0}.stats{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}.composer-demo{margin-left:6px}.bubble{max-width:min(90%,720px)}@media(max-width:650px){#dashboardDetails{grid-template-columns:1fr}.thread-actions{width:100%;margin-left:50px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.heat{gap:1px}}
+</style><style>.tools{justify-content:flex-start;gap:6px;flex-wrap:wrap}.send-controls{display:flex;align-items:center;gap:6px;margin-inline-start:auto}.tools .voice-button{display:grid;place-items:center;width:35px;height:35px;flex:none;border:1px solid var(--line);border-radius:50%;color:var(--muted)}.voice-button[aria-pressed=true]{display:flex;gap:6px;width:auto;padding-inline:10px;border-radius:999px;border-color:currentColor;color:#ffaaa4;background:#361e20;font-size:12px}
+[data-theme=light] .voice-button[aria-pressed=true]{color:#952c29;background:#fce7e3}
+.voice-button .voice-stop{width:14px;height:14px;fill:currentColor;stroke:none}
+.voice-button:hover{color:var(--gold);background:var(--surface)}.tools .send{flex:none}.citation{display:inline-block;color:var(--gold);font:11px/1.5 var(--mono);background:#252820;border-radius:6px;padding:5px 8px;margin-top:10px}.review-tools{border-top:1px solid var(--line);padding-top:6px}.bubble .by{font-size:12px}.panel select{max-width:100%}</style><style>
 /* Orbit and circuit engraving from the NegahOrbit mark, anchored to the transcript margins. */
 .scroll {
   background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20650%20510%22%20fill%3D%22none%22%3E%0A%3Cg%20transform%3D%22rotate%28-24%20420%20235%29%22%20stroke%3D%22%23d8c39e%22%3E%0A%3Cellipse%20cx%3D%22420%22%20cy%3D%22235%22%20rx%3D%22323%22%20ry%3D%22123%22%20stroke-opacity%3D%22.18%22%2F%3E%0A%3Cellipse%20cx%3D%22420%22%20cy%3D%22235%22%20rx%3D%22344%22%20ry%3D%22142%22%20stroke-opacity%3D%22.09%22%2F%3E%0A%3Cellipse%20cx%3D%22420%22%20cy%3D%22235%22%20rx%3D%22332%22%20ry%3D%22132%22%20stroke-opacity%3D%22.12%22%20stroke-dasharray%3D%221%208%22%2F%3E%0A%3Ccircle%20cx%3D%2297%22%20cy%3D%22235%22%20r%3D%223%22%20fill%3D%22%2383785f%22%20stroke%3D%22none%22%2F%3E%0A%3Ccircle%20cx%3D%22420%22%20cy%3D%22112%22%20r%3D%223%22%20fill%3D%22%2383785f%22%20stroke%3D%22none%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate%28282%2088%29%20scale%284.3%29%22%3E%0A%3Cdefs%3E%3CclipPath%20id%3D%22mark%22%3E%3Crect%20x%3D%2213%22%20y%3D%2213%22%20width%3D%2238%22%20height%3D%2238%22%20rx%3D%229%22%20transform%3D%22rotate%2845%2032%2032%29%22%2F%3E%3C%2FclipPath%3E%3C%2Fdefs%3E%0A%3Crect%20x%3D%2213%22%20y%3D%2213%22%20width%3D%2238%22%20height%3D%2238%22%20rx%3D%229%22%20transform%3D%22rotate%2845%2032%2032%29%22%20fill%3D%22%23101913%22%20stroke%3D%22%23314035%22%20stroke-width%3D%22.32%22%2F%3E%0A%3Cg%20clip-path%3D%22url%28%23mark%29%22%20stroke%3D%22%23354839%22%20stroke-width%3D%22.36%22%20stroke-linecap%3D%22round%22%3E%0A%3Cpath%20d%3D%22M18%2014V33L22%2037V54%20M24%2010V27L21%2030V48%20M29.5%206V58%20M35%208V34L39%2038V54%20M40.5%2012V26L44.5%2030V50%20M46%2018V44%20M24%2022L27%2025V31%20M40.5%2036L37.5%2039V46%22%2F%3E%0A%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20240%22%20fill%3D%22none%22%3E%0A%3Cg%20stroke%3D%22%23293a2f%22%20stroke-width%3D%221%22%3E%0A%3Cpath%20d%3D%22M-5%20180h72l30-30h52l38-38h70%20M-5%20190h77l31-31h52l38-38h38%20M-5%20200h82l31-31h52l38-38h12%20M-5%20210h87l31-31h52l38-38h75%22%2F%3E%0A%3Cg%20fill%3D%22%23111612%22%3E%3Ccircle%20cx%3D%22257%22%20cy%3D%22112%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%22231%22%20cy%3D%22121%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%22210%22%20cy%3D%22131%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%22278%22%20cy%3D%22141%22%20r%3D%223%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E");
@@ -185,8 +188,8 @@ html[lang=fa] .stat strong{font-family:inherit}
 <div class="group"><h2>Start a conversation</h2><div class="cards" id="cards"></div></div></section>
 <section id="thread" hidden><div class="threadhead avatarrow"><button class="face" aria-label="Greet HiBot"></button><div><strong id="threadTitle">HiBot</strong><span class="status activity" role="status">Ready to chat</span></div><div class="thread-actions"><button id="pin" class="quiet">Pin</button><button id="transcript" class="quiet">Download</button><button id="deleteChat" class="quiet">Delete</button></div></div><div id="messages" role="log" aria-label="Conversation"></div></section>
 </div></div>
-<form class="compose"><div class="box"><textarea aria-label="Message to HiBot" placeholder="Ask HiBot a question…" rows="2" dir="auto"></textarea><div class="tools"><button class="chip" type="button" data-docs aria-controls="sourceDrawer" aria-expanded="false" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-layers"></use></svg><span id="scope"></span><svg class="ico source-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><button class="quiet composer-demo" type="button" id="batchTool">Batch</button><button class="voice-button" type="button" id="mic" aria-label="Demo dictation" title="Demo dictation" aria-controls="voice"><svg class="ico" aria-hidden="true"><use href="#i-microphone"></use></svg></button><button class="send" aria-label="Send message" disabled><svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></button></div></div>
-<div class="demo-actions" id="voice" hidden><span class="mini">Listening to sample audio…</span><button type="button" class="quiet" id="stopVoice">Stop</button><button type="button" class="quiet" id="cancelVoice">Cancel</button></div><div class="foot"><span>Local preview · Sample documents and replies</span><span><kbd>↵</kbd> Enter to send</span></div></form><div class="workspace-page" id="pages" hidden>
+<form class="compose"><div class="box"><textarea aria-label="Message to HiBot" placeholder="Ask HiBot a question…" rows="2" dir="auto"></textarea><div class="tools"><button class="chip" type="button" data-docs aria-controls="sourceDrawer" aria-expanded="false" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-layers"></use></svg><span id="scope"></span><svg class="ico source-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><button class="quiet composer-demo" type="button" id="batchTool">Batch</button><div class="send-controls"><button class="voice-button" type="button" id="mic" aria-pressed="false" aria-label="Demo dictation" title="Start demo dictation"><svg class="ico voice-mic" aria-hidden="true"><use href="#i-microphone"></use></svg><svg class="ico voice-stop" viewBox="0 0 24 24" aria-hidden="true" hidden><rect x="5" y="5" width="14" height="14" rx="2"/></svg><span id="voiceLabel" hidden>Listening…</span></button><button class="send" aria-label="Send message" disabled><svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></button></div></div></div>
+<div class="foot"><span>Local preview · Sample documents and replies</span><span><kbd>↵</kbd> Enter to send</span></div></form><div class="workspace-page" id="pages" hidden>
 <div class="workspace-content">
 <section id="knowledge" hidden>
 <header class="page-head"><h1>Knowledge library</h1><p>Review the questions and answers behind HiBot’s guidance.</p></header>
@@ -258,7 +261,9 @@ const persian = {
   "Unpin": "برداشتن سنجاق",
   "Batch": "پردازش گروهی",
   "Demo dictation": "گفتار به متن آزمایشی",
-  "Listening to sample audio…": "در حال شنیدن صدای نمونه…",
+  "Listening…": "در حال شنیدن…",
+  "Start demo dictation": "شروع گفتار به متن آزمایشی",
+  "Stop demo dictation": "توقف گفتار به متن آزمایشی",
   "Local preview · Sample documents and replies": "پیش‌نمایش محلی · اسناد و پاسخ‌های نمونه",
   "Knowledge library": "کتابخانه دانش",
   "Review the questions and answers behind HiBot’s guidance.": "پرسش‌ها و پاسخ‌های مورد استفاده های‌بات را مرور کنید.",
@@ -682,7 +687,7 @@ function renderMessages(){
   $('.scroll').scrollTop = $('.scroll').scrollHeight;
 }
 function openChat(session){
-  $('#voice').hidden=true;
+  setDictationListening(false);
   if(current) current.draft=input.value;
   current=session; input.value=current?.draft || '';
   pending=current?.timer; $('#welcome').hidden=Boolean(current); $('#thread').hidden=!current;
@@ -804,7 +809,7 @@ for (const [key, glyph] of Object.entries(destinations)) {
   $('.workspace-nav').append(link);
 }
 function route() {
-  $('#voice').hidden=true;
+  setDictationListening(false);
   $('#batchTool').hidden=demoRole!=='admin';
   const requested = location.hash.slice(1) || 'chat';
   let page = Object.hasOwn(pageNames, requested) ? requested : 'chat';
@@ -1144,9 +1149,22 @@ function downloadDemo(name,content,type){
   const link=element('a');link.href=URL.createObjectURL(new Blob([content],{type}));link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 }
 $('#transcript').onclick=()=>downloadDemo('conversation.txt',current.messages.map(([user,content])=>(user?'You':'HiBot')+'\n'+content).join('\n\n'),'text/plain');
-$('#mic').onclick=()=>{$('#voice').hidden=false;$('#stopVoice').focus();};
-$('#cancelVoice').onclick=()=>{$('#voice').hidden=true;input.focus();};
-$('#stopVoice').onclick=()=>{input.value+=(input.value?' ':'')+'روش پیگیری درخواست کارت چیست؟';$('#voice').hidden=true;input.dispatchEvent(new Event('input'));input.focus();};
+function setDictationListening(listening){
+  const mic=$('#mic');
+  mic.setAttribute('aria-pressed',String(listening));
+  mic.title=listening?'Stop demo dictation':'Start demo dictation';
+  mic.querySelector('.voice-mic').toggleAttribute('hidden',listening);
+  mic.querySelector('.voice-stop').toggleAttribute('hidden',!listening);
+  $('#voiceLabel').hidden=!listening;
+}
+$('#mic').onclick=()=>{
+  const wasListening=$('#mic').getAttribute('aria-pressed')==='true';
+  setDictationListening(!wasListening);
+  if(!wasListening)return;
+  input.value+=(input.value?' ':'')+'روش پیگیری درخواست کارت چیست؟';
+  input.dispatchEvent(new Event('input'));
+  input.focus();
+};
 sessions[0].title='Replacing a damaged card';
 sessions[0].messages=[
  [true,'A customer’s debit card is damaged. Where should I start?'],
