@@ -1,0 +1,16 @@
+<nav class="sidebar__nav workspace-nav" aria-label="Workspace pages" data-i18n-label="workspace_navigation">
+    {% for permission, page, path, icon, key, label in [
+        ('chat', 'chat', '/app', 'chat', 'nav_chat', 'Chat'),
+        ('kb_page', 'knowledge', '/knowledge-base' ~ ('/' if workspace_page == 'coverage' else ''), 'knowledge', 'nav_knowledge', 'Knowledge'),
+        ('analytics', 'analytics', '/analytics', 'analytics', 'nav_analytics', 'Analytics'),
+        ('users_manage', 'users', '/admin/users', 'users', 'nav_users', 'Users'),
+        ('coverage_results_view', 'coverage', '/knowledge-coverage', 'documents', 'nav_coverage', 'Knowledge coverage')
+    ] %}
+    {% if permission in permissions %}
+    <a href="{{ path }}" class="sidebar__nav-item{% if workspace_page == page %} active{% endif %}"{% if workspace_page == page %} aria-current="page"{% endif %} title="{{ label }}" data-i18n-title="{{ key }}">
+        <svg class="nav-icon" aria-hidden="true" focusable="false"><use href="{{ versioned_asset(request, 'icons.svg') }}#{{ icon }}"></use></svg>
+        <span dir="auto" data-i18n="{{ key }}">{{ label }}</span>
+    </a>
+    {% endif %}
+    {% endfor %}
+</nav>

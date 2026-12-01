@@ -68,9 +68,6 @@
     const t = key => I18N.t(key);
     function render() {
       document.documentElement.lang = I18N.lang;
-      document.documentElement.dir = I18N.lang === 'fa' ? 'rtl' : 'ltr';
-      document.body.classList.toggle('rtl', I18N.lang === 'fa');
-      document.querySelectorAll('[data-lang]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === I18N.lang)));
       fields.forEach(field => {
         const hint = document.getElementById('error-' + field);
         const code = errors[field];
@@ -86,7 +83,6 @@
       submit.textContent = t(busy ? 'users_loading' : 'users_add');
       form.setAttribute('aria-busy', String(busy));
     }
-    document.querySelectorAll('[data-lang]').forEach(button => button.addEventListener('click', () => I18N.setLanguage(button.dataset.lang)));
     window.addEventListener('languagechange', render);
     form.addEventListener('submit', async event => {
       event.preventDefault();

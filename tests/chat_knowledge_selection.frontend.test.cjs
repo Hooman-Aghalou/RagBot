@@ -110,21 +110,21 @@ const asrOrigin = 'https://speech.example.test';
 async function harness(dictation) {
   const document = Object.assign(new EventTarget(), {
     ids: new Map(), visibilityState: 'visible', cookie: 'ragbot_web_csrf=test-only-csrf',
-    querySelector: selector => selector === '.chat-input-actions' ? actions : null,
+    querySelector: selector => ({'.chat-input-actions': actions, '.chat-main': main})[selector] || null,
     querySelectorAll: () => [],
     getElementById(id) { return this.ids.get(id); }, createElement() { return new Element(this); }
   });
   const actions = document.createElement();
+  const main = document.createElement();
   document.body = document.createElement();
   for (const id of ['messages','chatInput','sendBtn','lockNotice','docFilters','active-sources-list']) {
     document.createElement().id = id;
   }
-  let mic, status, stop, cancel;
+  let mic, status, cancel;
   if (dictation) {
     mic = document.createElement(); mic.id = 'dictationMic'; mic.disabled = true;
     mic.dataset.asrOrigin = dictation.origin ?? asrOrigin;
     status = document.createElement(); status.id = 'dictationStatus';
-    stop = document.createElement(); stop.id = 'dictationStop';
     cancel = document.createElement(); cancel.id = 'dictationCancel';
     actions.appendChild(mic);
   }
@@ -169,7 +169,7 @@ async function harness(dictation) {
   const context = vm.createContext({
     document, fetch, console, I18N: {t: k => k}, alert() {}, confirm: () => true,
     addEventListener: windowEvents.addEventListener.bind(windowEvents),
-    URL, Request, Headers, Blob, FormData, AbortController, TextDecoder,
+    URL, Request, Headers, Blob, FormData, AbortController, TextDecoder, Event,
     location: {href: chatOrigin + '/app', origin: chatOrigin, assign: path => redirects.push(path)},
     isSecureContext: dictation?.secure ?? true, MediaRecorder: media.Recorder, ...clock,
     navigator: {mediaDevices: {getUserMedia: constraints => {
@@ -207,7 +207,7 @@ async function harness(dictation) {
   async function send() { Chat.textarea.value='synthetic question';await Chat.send();await tick(); }
   return {
     Chat, Sessions, API, CategoryFilter, document, requests, state, select, send,
-    mic, status, stop, cancel, actions, provider, media, clock, windowEvents, redirects,
+    mic, status, cancel, actions, provider, media, clock, windowEvents, redirects,
   };
 }
 test('ordinary create then General -> NegahBoom -> General retains session, history and current selection', async () => {
@@ -281,7 +281,8 @@ async function startRecording(h) {
   h.mic.click();
   await tick();
   assert.equal(h.status.textContent, 'dictation_recording');
-  assert.equal(h.stop.hidden, false);
+  assert.equal(h.mic['aria-pressed'], 'true');
+  assert.equal(h.mic.disabled, false);
   assert.equal(h.cancel.hidden, false);
   return h.media.recordings.at(-1);
 }
@@ -290,7 +291,7 @@ test('loopback ASR uses the chatbot session and CSRF transport', async () => {
   const h = await harness({origin: '/'});
   h.select('NegahBoom_FAQ');
   await startRecording(h);
-  h.stop.click();
+  h.mic.click();
   await tick();
   const [health, upload] = h.provider;
   assert.equal(health.url, '/api/asr/health');
@@ -313,7 +314,7 @@ test('readiness and composer lock gate recording; Persian text is editable befor
   h.state.transcribe = () => pending.promise;
   const recording = await startRecording(h);
   recording.recordedType = 'audio/mp4;codecs=mp4a.40.2';
-  h.stop.click();
+  h.mic.click();
   assert.equal(recording.stream.track.stopped, false);
   await tick();
   assert.equal(recording.stream.track.stopped, true);
@@ -419,7 +420,7 @@ test('transcription timeout, HTTP failures and empty results preserve the draft 
     h.state.transcribe = transcribe;
     const uploads = h.provider.filter(r => r.url.endsWith('/api/asr/only')).length;
     await startRecording(h);
-    h.stop.click();
+    h.mic.click();
     await tick();
     if (transcribe === hangingRequest) {
       await h.clock.advance(30_000);
@@ -503,13 +504,13 @@ test('empty audio and a recorder that never flushes both release the microphone 
   h.select('NegahBoom_FAQ');
   const empty = await startRecording(h);
   empty.emptyAudio = true;
-  h.stop.click();
+  h.mic.click();
   await tick();
   assert.equal(empty.stream.track.stopped, true);
   assert.equal(h.status.textContent, 'dictation_empty_recording');
   const stalled = await startRecording(h);
   stalled.suppressFinalEvents = true;
-  h.stop.click();
+  h.mic.click();
   await h.clock.advance(3_000);
   assert.equal(stalled.stream.track.stopped, true);
   assert.equal(h.status.textContent, 'dictation_capture_error');
@@ -530,7 +531,7 @@ test('late provider responses cannot change the draft after cancel, chat change,
     h.state.transcribe = () => result.promise;
     h.Chat.textarea.value = 'پیش‌نویس';
     await startRecording(h);
-    h.stop.click();
+    h.mic.click();
     await tick();
     const upload = h.provider.at(-1);
     assert.equal(upload.url, asrOrigin + '/api/asr/only');

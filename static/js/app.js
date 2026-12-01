@@ -1,146 +1,107 @@
-/* Workspace controls. Language changes update labels in place so chat state is untouched. */
-function initChatPreferences() {
-  const root = document.documentElement;
-  const languageButtons = document.querySelectorAll('.lang-option');
-  const logout = document.querySelector('.web-logout');
-  logout.dataset.i18nLabel = 'logout';
-  logout.dataset.i18nTitle = 'logout';
-
-  function renderLanguage() {
-    root.lang = I18N.lang;
-    for (const button of languageButtons) {
-      button.setAttribute('aria-pressed', String(button.dataset.lang === I18N.lang));
-    }
-  }
-
-  for (const button of languageButtons) {
-    button.addEventListener('click', () => I18N.setLanguage(button.dataset.lang));
-  }
-  window.addEventListener('languagechange', renderLanguage);
-  renderLanguage();
-
-  const theme = document.getElementById('themeToggleBtn');
-  const icon = theme.querySelector('use');
-  const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
-  function renderTheme(value) {
-    root.dataset.theme = value;
-    theme.setAttribute('aria-pressed', String(value === 'dark'));
-    icon.setAttribute('href', `${document.body.dataset.iconsUrl}#${value === 'dark' ? 'sun' : 'moon'}`);
-  }
-  function restoreTheme() {
-    renderTheme(localStorage.getItem('theme') || (systemTheme.matches ? 'dark' : 'light'));
-  }
-  systemTheme.addEventListener('change', restoreTheme);
-  theme.addEventListener('click', () => {
-    const value = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    localStorage.setItem('theme', value);
-    renderTheme(value);
-  });
-  restoreTheme();
-}
-
 function initChatPanels() {
   const shell = document.querySelector('.app-shell');
   const header = document.querySelector('.topbar');
   const chat = document.querySelector('.chat-main');
   const scrim = document.getElementById('drawer-scrim');
-  const panels = {
-    history: {
-      element: document.getElementById('chat-history'),
-      trigger: document.getElementById('history-toggle'),
-      narrow: window.matchMedia('(max-width: 760px)'),
-    },
-    documents: {
-      element: document.getElementById('chat-documents'),
-      trigger: document.getElementById('documents-toggle'),
-      narrow: window.matchMedia('(max-width: 1020px)'),
-    },
-  };
-  let drawer = null;
-  let documentsOpen = true;
+  const history = document.getElementById('chat-history');
+  const historyToggle = document.getElementById('history-toggle');
+  const narrow = window.matchMedia('(max-width: 760px)');
+  const sources = document.getElementById('chat-documents');
+  const anchor = document.getElementById('source-select');
+  const sourceTriggers = [anchor, document.getElementById('documents-toggle')];
+  let historyOpen = false;
+  let sourceInvoker;
 
-  function render() {
-    const { history, documents } = panels;
-    shell.classList.toggle('history-drawer', drawer === 'history');
-    shell.classList.toggle('documents-drawer', drawer === 'documents');
-    shell.classList.toggle('documents-closed', !documents.narrow.matches && !documentsOpen);
-    history.trigger.setAttribute('aria-expanded', String(drawer === 'history'));
-    documents.trigger.setAttribute('aria-expanded',
-      String(documents.narrow.matches ? drawer === 'documents' : documentsOpen));
-    chat.inert = Boolean(drawer);
-    history.element.inert = drawer === 'documents';
-    documents.element.inert = drawer === 'history';
-    scrim.hidden = !drawer;
+  function renderHistory() {
+    shell.classList.toggle('history-drawer', historyOpen);
+    history.inert = narrow.matches && !historyOpen;
+    chat.inert = historyOpen;
+    historyToggle.setAttribute('aria-expanded', String(historyOpen));
+    scrim.hidden = !historyOpen;
   }
-
-  function closeDrawer() {
-    if (!drawer) return;
-    const { trigger } = panels[drawer];
-    drawer = null;
+  function closeHistory() {
+    if (!historyOpen) return;
+    historyOpen = false;
     Sessions.closeMenu();
-    render();
-    if (trigger.getClientRects().length) trigger.focus({preventScroll: true});
+    renderHistory();
+    if (narrow.matches) historyToggle.focus({preventScroll: true});
+  }
+  historyToggle.addEventListener('click', () => {
+    if (historyOpen) return closeHistory();
+    historyOpen = true;
+    renderHistory();
+    history.querySelector('[data-collapse-rail]').focus({preventScroll: true});
+  });
+  scrim.addEventListener('click', closeHistory);
+  narrow.addEventListener('change', () => {
+    closeHistory();
+    renderHistory();
+  });
+  window.addEventListener('conversationselected', closeHistory);
+  initWorkspaceRail(shell, closeHistory);
+
+  function positionSources() {
+    if (!sources.open) return;
+    const rect = anchor.getBoundingClientRect();
+    const viewport = window.visualViewport;
+    const height = viewport?.scale === 1 ? viewport.height : window.innerHeight;
+    const top = viewport?.scale === 1 ? viewport.offsetTop : 0;
+    const width = Math.min(490, document.documentElement.clientWidth - 24);
+    const left = Math.max(12, Math.min(rect.left, document.documentElement.clientWidth - width - 12));
+    sources.style.setProperty('--source-left', `${left}px`);
+    sources.style.setProperty('--source-top', `${rect.top - 8}px`);
+    sources.style.setProperty('--source-width', `${width}px`);
+    sources.style.setProperty('--source-height', `${Math.min(height - 24, rect.top - top - 20)}px`);
   }
 
-  for (const [name, panel] of Object.entries(panels)) {
-    const close = panel.element.querySelector('[data-close-panel]');
-    panel.trigger.addEventListener('click', () => {
-      if (panel.narrow.matches) {
-        if (drawer === name) {
-          closeDrawer();
-        } else {
-          Sessions.closeMenu();
-          drawer = name;
-          render();
-          close.focus({preventScroll: true});
-        }
-      } else if (name === 'documents') {
-        documentsOpen = !documentsOpen;
-        render();
-      }
-    });
-    close.addEventListener('click', () => {
-      if (drawer === name) closeDrawer();
-      else if (name === 'documents') {
-        documentsOpen = false;
-        render();
-        panel.trigger.focus({preventScroll: true});
-      }
-    });
-    panel.narrow.addEventListener('change', () => {
-      if (drawer === name && !panel.narrow.matches) closeDrawer();
-      else render();
-    });
-  }
-
-  scrim.addEventListener('click', closeDrawer);
-  window.addEventListener('batch-documents-requested', () => {
-    const { element, narrow } = panels.documents;
+  function openSources(invoker) {
+    closeHistory();
     Sessions.closeMenu();
-    if (narrow.matches) drawer = 'documents';
-    else documentsOpen = true;
-    render();
-    element.querySelector('input[type="search"]').focus();
+    sourceInvoker = invoker;
+    sources.showModal();
+    positionSources();
+    sourceTriggers.forEach(button => button.setAttribute('aria-expanded', 'true'));
+    // On touch screens, keep space for the list until the user chooses to search.
+    const target = narrow.matches ? sources.querySelector('[data-close-panel]') :
+      sources.querySelector('input[type="search"]');
+    target.focus({preventScroll: true});
+  }
+  for (const trigger of sourceTriggers) trigger.addEventListener('click', () => openSources(trigger));
+  sources.querySelector('[data-close-panel]').addEventListener('click', () => sources.close());
+  sources.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    // The search input can otherwise consume Escape to clear its text.
+    event.preventDefault();
+    sources.close();
   });
-  window.addEventListener('conversationselected', () => {
-    if (drawer === 'history') closeDrawer();
+  sources.addEventListener('click', event => {
+    if (event.target !== sources) return;
+    const rect = sources.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) sources.close();
   });
+  sources.addEventListener('close', () => {
+    sourceTriggers.forEach(button => button.setAttribute('aria-expanded', 'false'));
+    sourceInvoker?.focus({preventScroll: true});
+  });
+  window.addEventListener('batch-documents-requested', () => openSources(anchor));
+  window.addEventListener('resize', positionSources);
+  document.querySelector('.chat-input-area').addEventListener('scroll', positionSources);
+  new ResizeObserver(positionSources).observe(document.querySelector('.chat-input-area'));
+
   document.addEventListener('keydown', event => {
     if (document.querySelector('dialog[open]')) return;
     if (event.key === 'Escape') {
       if (Sessions.closeMenu(true)) event.preventDefault();
-      else if (drawer) {
+      else if (historyOpen) {
         event.preventDefault();
-        closeDrawer();
+        closeHistory();
       }
     }
-
-    // Keep the header in the tab order so language and theme are available with a drawer open.
-    if (!drawer || event.key !== 'Tab') return;
-    const panel = panels[drawer].element;
-    const controls = [...document.querySelectorAll('button, a[href], input, select, summary, [tabindex]')]
-      .filter(element => (panel.contains(element) || header.contains(element)) &&
-        !element.disabled && element.tabIndex >= 0 && element.getClientRects().length);
+    if (!historyOpen || event.key !== 'Tab') return;
+    const controls = [...document.querySelectorAll('button, a[href], select')]
+      .filter(element => (history.contains(element) || header.contains(element)) &&
+        !element.disabled && element.getClientRects().length);
     const first = controls[0];
     const last = controls.at(-1);
     if (!controls.includes(document.activeElement) || document.activeElement === (event.shiftKey ? first : last)) {
@@ -158,11 +119,12 @@ function initChatPanels() {
       } else {
         shell.style.removeProperty('--chat-viewport-height');
       }
+      positionSources();
     };
     viewport.addEventListener('resize', fitViewport);
     fitViewport();
   }
-  render();
+  renderHistory();
 }
 
 async function initChatHealth() {
@@ -307,7 +269,6 @@ function initChatBatch() {
   });
 }
 
-initChatPreferences();
 document.addEventListener('DOMContentLoaded', () => {
   Chat.init();
   initChatPanels();

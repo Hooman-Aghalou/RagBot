@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 510" fill="none">
+<g transform="rotate(-24 420 235)" stroke="#d8c39e">
+<ellipse cx="420" cy="235" rx="323" ry="123" stroke-opacity=".18"/>
+<ellipse cx="420" cy="235" rx="344" ry="142" stroke-opacity=".09"/>
+<ellipse cx="420" cy="235" rx="332" ry="132" stroke-opacity=".12" stroke-dasharray="1 8"/>
+<circle cx="97" cy="235" r="3" fill="#83785f" stroke="none"/>
+<circle cx="420" cy="112" r="3" fill="#83785f" stroke="none"/>
+</g>
+<g transform="translate(282 88) scale(4.3)">
+<defs><clipPath id="mark"><rect x="13" y="13" width="38" height="38" rx="9" transform="rotate(45 32 32)"/></clipPath></defs>
+<rect x="13" y="13" width="38" height="38" rx="9" transform="rotate(45 32 32)" fill="#101913" stroke="#314035" stroke-width=".32"/>
+<g clip-path="url(#mark)" stroke="#354839" stroke-width=".36" stroke-linecap="round">
+<path d="M18 14V33L22 37V54 M24 10V27L21 30V48 M29.5 6V58 M35 8V34L39 38V54 M40.5 12V26L44.5 30V50 M46 18V44 M24 22L27 25V31 M40.5 36L37.5 39V46"/>
+</g></g></svg>

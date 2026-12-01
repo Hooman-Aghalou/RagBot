@@ -2,7 +2,7 @@
 <html class="workspace-page" lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Users · Negah Bank AI</title>
+    <title>Users · NegahOrbit</title>
     <link rel="stylesheet" href="{{ url_for('static', path='vendor/google-fonts/fonts.css') }}" integrity="{{ vendor_integrity('vendor/google-fonts/fonts.css') }}" crossorigin="anonymous">
     <link rel="stylesheet" href="{{ url_for('static', path='vendor/vazirmatn/33.003/vazirmatn.css') }}" integrity="{{ vendor_integrity('vendor/vazirmatn/33.003/vazirmatn.css') }}" crossorigin="anonymous">
     {% for css in ['css/workspace.css','css/admin_users.css'] %}
@@ -13,8 +13,7 @@
 <body class="workspace-body users-workspace">
 {% set workspace_page = 'users' %}
 {% set workspace_title = 'Users' %}
-{% set workspace_theme_id = 'usersTheme' %}
-<div class="app-shell workspace-shell">
+<div class="app-shell workspace-shell" style="--page-engraving: url('{{ versioned_asset(request, 'brand/engraving.svg') }}')">
     {% include "_workspace_rail.html" %}
     <main class="main-content workspace-main">
         {% include "_workspace_header.html" %}
@@ -42,8 +41,8 @@
     </main>
     <div class="workspace-scrim" hidden></div>
 </div>
-<script src="{{ versioned_asset(request, 'js/workspace.js') }}" integrity="{{ asset_integrity('js/workspace.js') }}" crossorigin="anonymous"></script>
 <script src="{{ versioned_asset(request, 'js/i18n.js') }}" integrity="{{ asset_integrity('js/i18n.js') }}" crossorigin="anonymous"></script>
+<script src="{{ versioned_asset(request, 'js/workspace.js') }}" integrity="{{ asset_integrity('js/workspace.js') }}" crossorigin="anonymous"></script>
 <script src="{{ versioned_asset(request, 'js/admin_users.js') }}" integrity="{{ asset_integrity('js/admin_users.js') }}" crossorigin="anonymous"></script>
 </body>
 </html>

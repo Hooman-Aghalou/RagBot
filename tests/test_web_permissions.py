@@ -54,6 +54,7 @@ EXPECTED = {
     ('POST', '/api/sessions/{session_id}/message'): 'sessions',
     ('GET', '/api/sessions/{session_id}/messages'): 'sessions',
     ('PATCH', '/api/sessions/{session_id}/pin'): 'sessions',
+    ('PATCH', '/api/sessions/{session_id}/title'): 'sessions',
     ('POST', '/api/sessions/{session_id}/satisfaction'): 'sessions',
     ('GET', '/api/sessions/{session_id}/download'): 'downloads',
     ('PATCH', '/api/queries/{query_id}/feedback'): 'feedback',
@@ -189,34 +190,27 @@ def test_csrf_and_separate_mobile_evaluation_contracts(setup):
 
 
 def test_logout_controls_and_permission_aware_links(setup):
-    pages = [('/app', 'Log out', '.topbar__actions'),
-             ('/analytics', 'Log out', '.topbar__actions'),
-             ('/knowledge-base/', 'خروج', 'header')]
+    pages = [('/app', '.sidebar__footer'),
+             ('/analytics', '.topbar__actions .web-header-controls'),
+             ('/knowledge-base/', '.topbar__actions .web-header-controls')]
     setup.users[1]['role'] = 'admin'
     with TestClient(main.app, raise_server_exceptions=False) as client:
         login(client, 'alice')
-        for path, label, container in pages:
+        for path, container in pages:
             soup = BeautifulSoup(client.get(path).text, 'html.parser')
-            group = soup.select_one(container + ' .web-header-controls')
+            group = soup.select_one(container)
             assert group is not None, path
             buttons = group.select('button.web-logout')
             assert len(buttons) == 1, path
             button = buttons[0]
             assert button.get('type') == 'button'
-            assert button.get('title') == button.get('aria-label') == label
+            assert button.get('title') == button.get('aria-label') == 'Log out'
             assert button.select_one('svg[aria-hidden="true"]') is not None
-            assert label in button.get_text()
+            assert 'Log out' in button.get_text()
         assert BeautifulSoup(client.get('/analytics').text, 'html.parser').select_one('a[href="/knowledge-base"]')
         setup.users[1]['role'] = 'user'
         soup = BeautifulSoup(client.get('/app').text, 'html.parser')
         assert not soup.select('a[href="/analytics"], a[href="/knowledge-base"], #batch-upload-btn')
-        css = client.get('/static/css/web_controls.css').text
-        assert '.web-logout:focus-visible' in css
-        assert '@media (max-width: 700px)' in css
-        assert 'body.light-mode .web-logout' in css
-        assert 'body.rtl .web-logout svg' in css
-        assert 'position: static' in css  # language control stays in its header group
-        assert 'body[data-can-write="false"] .kb-write-action' in css
         login_html = client.get('/').text
         assert 'window.location.href = result.landing_path' in login_html
         assert 'data-i18n="logout"' in client.get('/app').text

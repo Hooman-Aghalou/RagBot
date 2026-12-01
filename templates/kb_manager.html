@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-i18n="kb_title">Knowledge | Negah Bank AI</title>
+    <title data-i18n="kb_title">Knowledge | NegahOrbit</title>
     <link rel="stylesheet" href="{{ url_for('static', path='vendor/tailwind/3.4.17/tailwind.min.css') }}" integrity="{{ vendor_integrity('vendor/tailwind/3.4.17/tailwind.min.css') }}" crossorigin="anonymous">
     <link rel="stylesheet" href="{{ url_for('static', path='vendor/google-fonts/fonts.css') }}" integrity="{{ vendor_integrity('vendor/google-fonts/fonts.css') }}" crossorigin="anonymous">
     <link rel="stylesheet" href="{{ url_for('static', path='vendor/vazirmatn/33.003/vazirmatn.css') }}" integrity="{{ vendor_integrity('vendor/vazirmatn/33.003/vazirmatn.css') }}" crossorigin="anonymous">
@@ -14,8 +14,7 @@
 <body data-can-write="{{ 'true' if 'kb_write' in permissions else 'false' }}" class="workspace-body kb-workspace" data-icons-url="{{ versioned_asset(request, 'icons.svg') }}">
 {% set workspace_page = 'knowledge' %}
 {% set workspace_title = 'Knowledge' %}
-{% set workspace_theme_id = 'kbTheme' %}
-<div class="app-shell workspace-shell">
+<div class="app-shell workspace-shell" style="--page-engraving: url('{{ versioned_asset(request, 'brand/engraving.svg') }}')">
     {% include "_workspace_rail.html" %}
     <main class="main-content workspace-main">
         {% include "_workspace_header.html" %}
@@ -123,8 +122,8 @@
         <span>✓</span> <span id="toast-text"></span>
     </div>
 
-    <script src="{{ versioned_asset(request, 'js/workspace.js') }}" integrity="{{ asset_integrity('js/workspace.js') }}" crossorigin="anonymous"></script>
     <script src="{{ versioned_asset(request, 'js/i18n.js') }}" integrity="{{ asset_integrity('js/i18n.js') }}" crossorigin="anonymous"></script>
+    <script src="{{ versioned_asset(request, 'js/workspace.js') }}" integrity="{{ asset_integrity('js/workspace.js') }}" crossorigin="anonymous"></script>
     <script src="{{ versioned_asset(request, 'js/kb_manager.js') }}" integrity="{{ asset_integrity('js/kb_manager.js') }}" crossorigin="anonymous"></script>
 </body>
 </html>

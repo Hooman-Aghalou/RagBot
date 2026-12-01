@@ -2,7 +2,7 @@
 <html class="workspace-page" lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Knowledge coverage · Negah Bank AI</title>
+    <title>Knowledge coverage · NegahOrbit</title>
     <link rel="stylesheet" href="{{ url_for('static', path='vendor/google-fonts/fonts.css') }}" integrity="{{ vendor_integrity('vendor/google-fonts/fonts.css') }}" crossorigin="anonymous">
     <link rel="stylesheet" href="{{ url_for('static', path='vendor/vazirmatn/33.003/vazirmatn.css') }}" integrity="{{ vendor_integrity('vendor/vazirmatn/33.003/vazirmatn.css') }}" crossorigin="anonymous">
     {% for css in ['css/workspace.css','css/knowledge_coverage.css'] %}
@@ -12,75 +12,75 @@
 </head>
 <body class="workspace-body coverage-workspace">
 {% set d = defaults or {} %}
-<a class="coverage-skip" href="#coverageMain">Skip to coverage check</a>
+<a class="coverage-skip" href="#coverageMain" data-i18n="coverage_skip">Skip to coverage check</a>
 {% set workspace_page = 'coverage' %}
 {% set workspace_title = 'Knowledge coverage' %}
-{% set workspace_theme_id = 'coverageTheme' %}
-<div class="app-shell workspace-shell">
+<div class="app-shell workspace-shell" style="--page-engraving: url('{{ versioned_asset(request, 'brand/engraving.svg') }}')">
     {% include "_workspace_rail.html" %}
     <main id="coverageMain" class="main-content workspace-main" tabindex="-1">
         {% include "_workspace_header.html" %}
         <div class="workspace-scroll" data-workspace-content>
         <div id="coverageRoot" class="coverage-page workspace-content" data-can-start="{{ 'true' if 'coverage_run_start' in permissions else 'false' }}" data-upload-limit="{{ upload_max_bytes }}">
-            <h1 class="workspace-heading coverage-page-title">Coverage checks</h1>
+            <h1 class="workspace-heading coverage-page-title" data-i18n="coverage_heading">Coverage checks</h1>
             <p id="coverageError" class="coverage-error" role="alert" hidden></p>
             {% if 'coverage_run_start' in permissions %}
             <section class="coverage-card workspace-surface" aria-labelledby="coverageNewTitle">
-                <h2 id="coverageNewTitle">New check</h2>
+                <h2 id="coverageNewTitle" data-i18n="coverage_new">New check</h2>
                 <form id="coverageForm">
-                    <label class="coverage-file">CSV file<input id="coverageFile" type="file" accept=".csv,text/csv" required>
-                        <span>CSV, UTF-8, with a <code>query</code> column and an optional <code>id</code> column</span></label>
-                    <fieldset class="coverage-documents"><legend>Datasources</legend><div id="coverageDocuments">Loading datasources…</div></fieldset>
+                    <label class="coverage-file"><span data-i18n="coverage_file">CSV file</span><input id="coverageFile" type="file" accept=".csv,text/csv" required>
+                        <span dir="auto" data-i18n="coverage_csv_hint">CSV, UTF-8, with a query column and an optional id column</span></label>
+                    <fieldset class="coverage-documents"><legend data-i18n="coverage_documents">Datasources</legend><div id="coverageDocuments" data-i18n="coverage_documents_loading">Loading datasources…</div></fieldset>
                     <div class="coverage-settings-row">
-                        <label>Retrieve<input id="coverageDepth" type="number" min="1" max="1000" value="{{ d.depth }}" required></label>
-                        <label>Keep after rerank<input id="coverageKeep" type="number" min="1" max="1000" value="{{ d.keep }}" required></label>
-                        <label>Batch size<input id="coverageBatchSize" type="number" min="1" max="20" value="{{ d.batch_size }}" required></label>
+                        <label><span data-i18n="coverage_retrieve">Retrieve</span><input id="coverageDepth" type="number" min="1" max="1000" value="{{ d.depth }}" required></label>
+                        <label><span data-i18n="coverage_keep">Keep after rerank</span><input id="coverageKeep" type="number" min="1" max="1000" value="{{ d.keep }}" required></label>
+                        <label><span data-i18n="coverage_batch_size">Batch size</span><input id="coverageBatchSize" type="number" min="1" max="20" value="{{ d.batch_size }}" required></label>
                     </div>
                     <p id="coverageBatchLine" class="coverage-hint"></p>
-                    <label class="coverage-check"><input id="coverageBroader" type="checkbox"{% if d.broader_enabled %} checked{% endif %}> Wider search if not answered</label>
+                    <label class="coverage-check"><input id="coverageBroader" type="checkbox"{% if d.broader_enabled %} checked{% endif %}><span data-i18n="coverage_wider">Wider search if not answered</span></label>
                     <div class="coverage-settings-row">
-                        <label>Wider depth<input id="coverageBroaderDepth" type="number" min="2" max="1000" value="{{ d.broader_depth }}" required></label>
-                        <label>Wider keep<input id="coverageBroaderKeep" type="number" min="1" max="1000" value="{{ d.broader_keep }}" required></label>
+                        <label><span data-i18n="coverage_wider_depth">Wider depth</span><input id="coverageBroaderDepth" type="number" min="2" max="1000" value="{{ d.broader_depth }}" required></label>
+                        <label><span data-i18n="coverage_wider_keep">Wider keep</span><input id="coverageBroaderKeep" type="number" min="1" max="1000" value="{{ d.broader_keep }}" required></label>
                     </div>
-                    <button id="coverageStart" class="coverage-primary workspace-primary" type="submit">Start check</button>
+                    <button id="coverageStart" class="coverage-primary workspace-primary" type="submit" data-i18n="coverage_start">Start check</button>
                 </form>
             </section>
             {% endif %}
             <section class="coverage-card workspace-surface" aria-labelledby="coverageChecksTitle">
-                <div class="coverage-heading"><h2 id="coverageChecksTitle">Checks</h2><div class="coverage-actions">
+                <div class="coverage-heading"><h2 id="coverageChecksTitle" data-i18n="coverage_checks">Checks</h2><div class="coverage-actions">
                     <span id="coverageListScope" class="coverage-hint" data-days="{{ list_days }}">Last {{ list_days }} days</span>
                     <button id="coverageListAll" type="button" class="workspace-secondary coverage-secondary" aria-pressed="false">Show all checks</button>
                 </div></div>
                 <div class="coverage-table-scroll"><table>
-                    <thead><tr><th scope="col">Started</th><th scope="col">File</th><th scope="col">Rows</th><th scope="col">Progress</th><th scope="col">State</th><th scope="col">Prompt</th><th scope="col"><span class="coverage-visually-hidden">Actions</span></th></tr></thead>
-                    <tbody id="coverageChecks"><tr><td colspan="7" class="coverage-empty">No checks yet.</td></tr></tbody>
+                    <thead><tr><th scope="col" data-i18n="coverage_started">Started</th><th scope="col" data-i18n="coverage_file_column">File</th><th scope="col" data-i18n="coverage_rows">Rows</th><th scope="col" data-i18n="coverage_progress">Progress</th><th scope="col" data-i18n="coverage_state">State</th><th scope="col" data-i18n="coverage_prompt">Prompt</th><th scope="col"><span class="coverage-visually-hidden" data-i18n="coverage_actions">Actions</span></th></tr></thead>
+                    <tbody id="coverageChecks"><tr><td colspan="7" class="coverage-empty" data-i18n="coverage_checks_empty">No checks yet.</td></tr></tbody>
                 </table></div>
             </section>
             <section id="coverageResults" class="coverage-card workspace-surface" aria-labelledby="coverageResultsTitle" hidden>
-                <div class="coverage-heading"><h2 id="coverageResultsTitle">Results</h2><div class="coverage-actions">
+                <div class="coverage-heading"><h2 id="coverageResultsTitle" data-i18n="coverage_results">Results</h2><div class="coverage-actions">
                     <span id="coverageSuggestProgress" class="coverage-suggest-progress" role="status" hidden></span>
                     {% if 'coverage_run_start' in permissions %}<button id="coverageSuggestAll" class="workspace-secondary coverage-secondary" type="button" disabled>Suggest for all unanswered (0)</button>
-                    <button id="coverageSuggestStop" class="workspace-secondary coverage-secondary coverage-stop" type="button" hidden>Stop suggestions</button>
-                    <button id="coverageStop" class="workspace-secondary coverage-secondary coverage-stop" type="button" hidden>Stop</button>{% endif %}
-                    <a id="coverageDownload" class="workspace-secondary coverage-secondary" href="#">Download CSV</a></div></div>
+                    <button id="coverageSuggestStop" class="workspace-secondary coverage-secondary coverage-stop" type="button" hidden data-i18n="coverage_suggest_stop">Stop suggestions</button>
+                    <button id="coverageStop" class="workspace-secondary coverage-secondary coverage-stop" type="button" hidden data-i18n="coverage_stop">Stop</button>{% endif %}
+                    <a id="coverageDownload" class="workspace-secondary coverage-secondary" href="#" data-i18n="coverage_download">Download CSV</a></div></div>
                 <div id="coverageCounts" class="coverage-counts"></div>
-                <ul id="coverageLegend" class="coverage-legend" aria-label="What each result means"></ul>
-                <div class="coverage-toolbar"><label class="coverage-filter">Result<select id="coverageFilter">
-                    <option value="">All</option><option value="answered">Answered</option><option value="answered_combined">Answered by combining</option>
-                    <option value="partial">Partly answered</option><option value="not_answered">Not answered</option><option value="chitchat">Chit-chat</option>
-                    <option value="error">Error</option><option value="waiting">Waiting</option><option value="suggested">Has suggestion</option></select></label>
-                    <label class="coverage-check coverage-follow"><input id="coverageFollow" type="checkbox" checked> Follow the row being checked</label></div>
+                <ul id="coverageLegend" class="coverage-legend" aria-label="What each result means" data-i18n-label="coverage_legend"></ul>
+                <div class="coverage-toolbar"><label class="coverage-filter"><span data-i18n="coverage_result">Result</span><select id="coverageFilter">
+                    <option value="" data-i18n="coverage_all">All</option><option value="answered" data-i18n="coverage_answered">Answered</option><option value="answered_combined" data-i18n="coverage_answered_combined">Answered by combining</option>
+                    <option value="partial" data-i18n="coverage_partial">Partly answered</option><option value="not_answered" data-i18n="coverage_not_answered">Not answered</option><option value="chitchat" data-i18n="coverage_chitchat">Chit-chat</option>
+                    <option value="error" data-i18n="coverage_error">Error</option><option value="waiting" data-i18n="coverage_waiting">Waiting</option><option value="suggested" data-i18n="coverage_suggested">Has suggestion</option></select></label>
+                    <label class="coverage-check coverage-follow"><input id="coverageFollow" type="checkbox" checked><span data-i18n="coverage_follow">Follow the row being checked</span></label></div>
                 <div class="coverage-table-scroll"><table>
-                    <thead><tr><th scope="col">#</th><th scope="col">id</th><th scope="col">Question</th><th scope="col">Result</th><th scope="col">Answer batch</th><th scope="col">Answering FAQ titles</th></tr></thead>
+                    <thead><tr><th scope="col">#</th><th scope="col">id</th><th scope="col" data-i18n="coverage_question">Question</th><th scope="col" data-i18n="coverage_result">Result</th><th scope="col" data-i18n="coverage_answer_batch">Answer batch</th><th scope="col" data-i18n="coverage_answer_titles">Answering FAQ titles</th></tr></thead>
                     <tbody id="coverageRows"></tbody>
                 </table></div>
-                <div class="coverage-pagination"><button id="coveragePrevious" class="workspace-secondary coverage-secondary" type="button" disabled>Previous</button><span id="coveragePageLabel"></span><button id="coverageNext" class="workspace-secondary coverage-secondary" type="button" disabled>Next</button></div>
+                <div class="coverage-pagination"><button id="coveragePrevious" class="workspace-secondary coverage-secondary" type="button" disabled data-i18n="coverage_previous">Previous</button><span id="coveragePageLabel"></span><button id="coverageNext" class="workspace-secondary coverage-secondary" type="button" disabled data-i18n="coverage_next">Next</button></div>
             </section>
         </div>
         </div>
     </main>
     <div class="workspace-scrim" hidden></div>
 </div>
+<script src="{{ versioned_asset(request, 'js/i18n.js') }}" integrity="{{ asset_integrity('js/i18n.js') }}" crossorigin="anonymous"></script>
 <script src="{{ versioned_asset(request, 'js/workspace.js') }}" integrity="{{ asset_integrity('js/workspace.js') }}" crossorigin="anonymous"></script>
 <script src="{{ versioned_asset(request, 'js/knowledge_coverage.js') }}" integrity="{{ asset_integrity('js/knowledge_coverage.js') }}" crossorigin="anonymous"></script>
 </body>

@@ -3,74 +3,37 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Negah Bank AI — Secure Login</title>
+  <title>Sign in · NegahOrbit</title>
   <link rel="stylesheet" href="{{ url_for('static', path='vendor/google-fonts/fonts.css') }}" integrity="{{ vendor_integrity('vendor/google-fonts/fonts.css') }}" crossorigin="anonymous">
-  <link rel="stylesheet" href="{{ versioned_asset(request, 'css/base.css') }}" integrity="{{ asset_integrity('css/base.css') }}" crossorigin="anonymous">
+  <link rel="stylesheet" href="{{ versioned_asset(request, 'css/workspace.css') }}" integrity="{{ asset_integrity('css/workspace.css') }}" crossorigin="anonymous">
   <link rel="stylesheet" href="{{ versioned_asset(request, 'css/login.css') }}" integrity="{{ asset_integrity('css/login.css') }}" crossorigin="anonymous">
+  <link rel="stylesheet" href="{{ url_for('static', path='vendor/vazirmatn/33.003/vazirmatn.css') }}" integrity="{{ vendor_integrity('vendor/vazirmatn/33.003/vazirmatn.css') }}" crossorigin="anonymous">
 </head>
-<body class="login-page">
-  <div class="login-atmosphere" aria-hidden="true">
-    <span class="login-atmosphere__facet"></span>
-    <span class="login-atmosphere__facet"></span>
-    <span class="login-atmosphere__facet"></span>
-    <span class="login-atmosphere__facet"></span>
-    <span class="login-atmosphere__facet"></span>
-    <span class="login-atmosphere__facet"></span>
-  </div>
-  <div class="login-layout">
+<body class="workspace-body login-page">
+  <div class="entry-layout">
+    <header class="entry-header">
+      {% include "_entry_brand.html" %}
+      <div class="entry-controls">{% include "_workspace_preferences.html" %}</div>
+    </header>
     <main class="login-card-wrapper">
-      <div class="login-left">
-        <div class="login-left__brand">
-          <img class="brand-logo" src="{{ versioned_asset(request, 'negah-bank-icon.jpg') }}" width="64" height="64" alt="Negah Bank icon">
-          <div class="brand-name">
-            <span class="brand-name__primary" data-en="Negah Bank AI" data-fa="هوش مصنوعی بانک نگاه">Negah Bank AI</span>
-            <span class="brand-name__secondary" data-en="Internal knowledge assistant" data-fa="دستیار دانش سازمانی">Internal knowledge assistant</span>
-          </div>
-        </div>
-
-        <div class="login-left__hero">
-          <h1 class="hero-title" data-en="Find the guidance you need to move forward." data-fa="راهنمای موردنیاز خود را پیدا کنید.">Find the guidance you need to move forward.</h1>
-          <p class="hero-desc" data-en="Ask questions about available organizational documents and continue the conversation in one place." data-fa="درباره اسناد سازمانیِ در دسترس پرسش کنید و گفت‌وگو را در یک مکان ادامه دهید.">Ask questions about available organizational documents and continue the conversation in one place.</p>
-        </div>
-
-        <section class="capabilities" aria-labelledby="capabilities-title">
-          <h2 class="capabilities__title" id="capabilities-title" data-en="In the assistant" data-fa="در دستیار">In the assistant</h2>
-          <dl class="capabilities__list">
-            <div class="capability">
-              <dt data-en="Ask in plain language" data-fa="پرسش با زبان ساده">Ask in plain language</dt>
-              <dd data-en="Search organizational knowledge through a conversation." data-fa="دانش سازمانی را در قالب گفت‌وگو جست‌وجو کنید.">Search organizational knowledge through a conversation.</dd>
-            </div>
-            <div class="capability">
-              <dt data-en="Review supporting sources" data-fa="بررسی منابع پشتیبان">Review supporting sources</dt>
-              <dd data-en="See document references when they are available with an answer." data-fa="در صورت وجود، ارجاع به اسناد مرتبط با پاسخ را ببینید.">See document references when they are available with an answer.</dd>
-            </div>
-            <div class="capability">
-              <dt data-en="Return to a conversation" data-fa="بازگشت به گفت‌وگو">Return to a conversation</dt>
-              <dd data-en="Continue from your saved conversation history." data-fa="از تاریخچه گفت‌وگوهای ذخیره‌شده ادامه دهید.">Continue from your saved conversation history.</dd>
-            </div>
-          </dl>
-        </section>
+      <div class="entry-intro" style="--page-engraving: url('{{ versioned_asset(request, 'brand/engraving.svg') }}')">
+        <h1 class="workspace-heading" dir="auto" data-i18n="login_intro_title">Staff workspace</h1>
+        <p dir="auto" data-i18n="login_intro">Sign in to ask HiBot about bank policies, procedures, and product documents.</p>
       </div>
-
-      <button class="lang-toggle" id="langToggle" type="button" aria-label="Switch language">
-        <span id="langLabel">فارسی</span>
-      </button>
-
       <!-- Right: Login Form -->
       <div class="login-right">
-        <div class="login-card">
+        <div class="login-card workspace-surface">
 
           <div class="login-card__header">
-            <p class="login-card__eyebrow" data-en="STAFF ACCESS" data-fa="دسترسی کارکنان">STAFF ACCESS</p>
-            <h2 class="login-card__title" data-en="Sign in to continue" data-fa="برای ادامه وارد شوید">Sign in to continue</h2>
-            <p class="login-card__subtitle" data-en="Use your employee credentials to open your permitted workspace." data-fa="با اطلاعات کاربری خود وارد فضای کاری مجاز شوید.">Use your employee credentials to open your permitted workspace.</p>
+            <h2 class="login-card__title" dir="auto" data-i18n="login_title">Sign in to continue</h2>
+            <p class="login-card__subtitle" dir="auto" data-i18n="login_subtitle">Use your employee credentials to open your permitted workspace.</p>
           </div>
 
           <form id="loginForm" novalidate>
 
             <!-- Username -->
             <div class="form-group">
-              <label class="form-label" for="username" data-en="Employee ID / Username" data-fa="شناسه کارمندی / نام کاربری">Employee ID / Username</label>
+              <label dir="auto" class="form-label" for="username" data-i18n="login_employee">Employee ID / Username</label>
               <div class="input-wrapper">
                 <span class="input-icon">
                   <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -78,9 +41,8 @@
                     <circle cx="12" cy="7" r="4"/>
                   </svg>
                 </span>
-                <input type="text" id="username" class="input"
-                       data-en-placeholder="Enter your employee ID"
-                       data-fa-placeholder="شناسه کارمندی خود را وارد کنید"
+                <input type="text" dir="auto" id="username" class="input"
+                       data-i18n-placeholder="login_employee_hint"
                        placeholder="Enter your employee ID"
                        autocomplete="username" required>
               </div>
@@ -88,7 +50,7 @@
 
             <!-- Password -->
             <div class="form-group">
-              <label class="form-label" for="password" data-en="Password" data-fa="رمز عبور">Password</label>
+              <label dir="auto" class="form-label" for="password" data-i18n="login_password">Password</label>
               <div class="input-wrapper">
                 <span class="input-icon">
                   <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -97,11 +59,10 @@
                   </svg>
                 </span>
                 <input type="password" id="password" class="input"
-                       data-en-placeholder="Enter your password"
-                       data-fa-placeholder="رمز عبور خود را وارد کنید"
+                       data-i18n-placeholder="login_password_hint"
                        placeholder="Enter your password"
                        autocomplete="current-password" required>
-                <button type="button" class="input-toggle" id="togglePassword" aria-label="Toggle password visibility">
+                <button type="button" class="input-toggle" id="togglePassword" aria-label="Toggle password visibility" data-i18n-label="password_visibility" aria-pressed="false">
                   <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="eyeIcon">
                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                     <circle cx="12" cy="12" r="3"/>
@@ -114,22 +75,22 @@
             <div class="form-options">
               <label class="checkbox-label">
                 <input type="checkbox" id="rememberMe">
-                <span data-en="Remember this session" data-fa="این نشست را به خاطر بسپار">Remember this session</span>
+                <span dir="auto" data-i18n="login_remember">Remember this session</span>
               </label>
             </div>
 
             <!-- Error -->
-            <div id="loginError" class="login-error" role="alert" hidden>
+            <div id="loginError" dir="auto" class="login-error" role="alert" hidden>
             </div>
 
             <!-- Submit -->
-            <button type="submit" class="btn btn-primary btn-login" id="loginBtn">
+            <button type="submit" class="workspace-primary btn-login" id="loginBtn">
               <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
                 <polyline points="10 17 15 12 10 7"/>
                 <line x1="15" y1="12" x2="3" y2="12"/>
               </svg>
-              <span id="loginBtnText" data-en="Sign in" data-fa="ورود">Sign in</span>
+              <span id="loginBtnText" data-i18n="login_submit">Sign in</span>
             </button>
 
           </form>
@@ -140,46 +101,18 @@
     </main>
   </div>
 
-  <!-- Toast Container -->
-  <div id="toast-container"></div>
-
   <script src="{{ versioned_asset(request, 'js/web_auth.js') }}" integrity="{{ asset_integrity('js/web_auth.js') }}" crossorigin="anonymous"></script>
   <script src="{{ versioned_asset(request, 'js/api.js') }}" integrity="{{ asset_integrity('js/api.js') }}" crossorigin="anonymous"></script>
+  <script src="{{ versioned_asset(request, 'js/i18n.js') }}" integrity="{{ asset_integrity('js/i18n.js') }}" crossorigin="anonymous"></script>
+  <script src="{{ versioned_asset(request, 'js/workspace.js') }}" integrity="{{ asset_integrity('js/workspace.js') }}" crossorigin="anonymous"></script>
   <script>
-    // ── Language Toggle ────────────────────────────────────────────────────────
-    let currentLang = 'en';
-
-    function applyLanguage(lang) {
-      const html = document.documentElement;
-      const isFa = lang === 'fa';
-
-      html.lang = isFa ? 'fa' : 'en';
-      html.dir  = isFa ? 'rtl' : 'ltr';
-      document.getElementById('langLabel').textContent = isFa ? 'English' : 'فارسی';
-      document.getElementById('langToggle').setAttribute('aria-label', isFa ? 'Switch to English' : 'تغییر زبان به فارسی');
-
-      document.querySelectorAll('[data-en]').forEach(el => {
-        if (el.tagName === 'INPUT') return;
-        el.textContent = el.dataset[lang] || el.dataset.en;
-      });
-
-      document.querySelectorAll('[data-en-placeholder]').forEach(el => {
-        el.placeholder = isFa ? el.dataset.faPlaceholder : el.dataset.enPlaceholder;
-      });
-
-      currentLang = lang;
-    }
-
-    document.getElementById('langToggle').addEventListener('click', () => {
-      applyLanguage(currentLang === 'en' ? 'fa' : 'en');
-    });
-
     // ── Password toggle ────────────────────────────────────────────────────────
     document.getElementById('togglePassword').addEventListener('click', function () {
       const input = document.getElementById('password');
       const icon  = document.getElementById('eyeIcon');
       const isHidden = input.type === 'password';
       input.type = isHidden ? 'text' : 'password';
+      this.setAttribute('aria-pressed', String(isHidden));
       icon.innerHTML = isHidden
         ? `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8
                a18.45 18.45 0 0 1 5.06-5.94"/>
@@ -200,41 +133,32 @@
       const btn       = document.getElementById('loginBtn');
       const btnText   = document.getElementById('loginBtnText');
       const errorBox  = document.getElementById('loginError');
-      const isFa      = currentLang === 'fa';
+      if (btn.disabled) return;
 
+      const show = (element, key) => {
+        element.dataset.i18n = key;
+        element.textContent = I18N.t(key);
+      };
       errorBox.hidden = true;
-      errorBox.textContent   = '';
-
       if (!username || !password) {
-        errorBox.textContent   = isFa
-          ? 'لطفاً شناسه کارمندی و رمز عبور خود را وارد کنید.'
-          : 'Please enter both your Employee ID and password.';
+        show(errorBox, 'login_missing');
         errorBox.hidden = false;
         return;
       }
 
-      btn.disabled        = true;
-      btn.classList.add('btn--loading');
-      btnText.textContent = isFa ? 'در حال احراز هویت…' : 'Authenticating…';
+      btn.disabled = true;
+      show(btnText, 'login_working');
 
       try {
         const result = await API.login(username, password);
-
-        if (result.success) {
-          if (remember) localStorage.setItem('nb_remember', '1');
-          btnText.textContent = isFa ? 'دسترسی تأیید شد ✓' : 'Access Granted ✓';
-          btn.classList.remove('btn--loading');
-          btn.classList.add('btn--success');
-          setTimeout(() => { window.location.href = result.landing_path; }, 800);
-        } else {
-          throw new Error(result.message || (isFa ? 'اطلاعات نادرست است. لطفاً دوباره تلاش کنید.' : 'Invalid credentials. Please try again.'));
-        }
-
+        if (!result.success) throw new Error();
+        if (remember) localStorage.setItem('nb_remember', '1');
+        show(btnText, 'login_granted');
+        window.location.href = result.landing_path;
       } catch (err) {
-        btn.disabled        = false;
-        btn.classList.remove('btn--loading');
-        btnText.textContent = isFa ? 'ورود' : 'Sign in';
-        errorBox.textContent   = err.message || (isFa ? 'احراز هویت ناموفق بود.' : 'Authentication failed. Please try again.');
+        btn.disabled = false;
+        show(btnText, 'login_submit');
+        show(errorBox, err.localeKey === 'chat_error_auth' ? 'login_invalid' : err.localeKey || 'login_failed');
         errorBox.hidden = false;
       }
     });

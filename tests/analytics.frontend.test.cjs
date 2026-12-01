@@ -128,7 +128,10 @@ function makeDashboard(responseFactory, options = {}) {
   const URL = { createObjectURL: (blob) => { urls.created.push(blob); return 'blob:test'; },
     revokeObjectURL: (url) => { urls.revoked.push(url); } };
   const context = { document, Chart, fetch: responseFactory, window: { Chart }, console: safeConsole, Blob, URL };
-  vm.runInNewContext(script, context);
+  document.addEventListener = () => {};
+  const realm = vm.createContext({ ...context, localStorage: { getItem: () => null } });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'static/js/i18n.js'), 'utf8'), realm);
+  vm.runInContext(script, realm);
   return { document, charts, errors, window: context.window, blobs, urls };
 }
 

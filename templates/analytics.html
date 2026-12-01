@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Analytics | Negah Bank AI</title>
+    <title data-i18n="nav_analytics">Analytics</title>
     <link rel="stylesheet" href="{{ url_for('static', path='vendor/google-fonts/fonts.css') }}" integrity="{{ vendor_integrity('vendor/google-fonts/fonts.css') }}" crossorigin="anonymous" />
+    <link rel="stylesheet" href="{{ url_for('static', path='vendor/vazirmatn/33.003/vazirmatn.css') }}" integrity="{{ vendor_integrity('vendor/vazirmatn/33.003/vazirmatn.css') }}" crossorigin="anonymous">
     <link rel="stylesheet" href="{{ versioned_asset(request, 'css/workspace.css') }}" integrity="{{ asset_integrity('css/workspace.css') }}" crossorigin="anonymous">
     <link rel="stylesheet" href="{{ versioned_asset(request, 'css/analytics.css') }}" integrity="{{ asset_integrity('css/analytics.css') }}" crossorigin="anonymous" />
     <script src="{{ versioned_asset(request, 'js/web_auth.js') }}" integrity="{{ asset_integrity('js/web_auth.js') }}" crossorigin="anonymous"></script>
@@ -13,8 +14,7 @@
 
 {% set workspace_page = 'analytics' %}
 {% set workspace_title = 'Analytics' %}
-{% set workspace_theme_id = 'themeToggleBtn' %}
-<div class="app-shell workspace-shell">
+<div class="app-shell workspace-shell" style="--page-engraving: url('{{ versioned_asset(request, 'brand/engraving.svg') }}')">
 
 
     {% include "_workspace_rail.html" %}
@@ -22,29 +22,29 @@
         {% include "_workspace_header.html" %}
         <div class="workspace-scroll" data-workspace-content>
         <div class="analytics-page workspace-content" id="analyticsRoot" data-analytics-contract="{{ analytics_contract_version }}" data-icons-url="{{ versioned_asset(request, 'icons.svg') }}">
-            <h1 class="workspace-heading analytics-heading">Reporting overview</h1>
+            <h1 class="workspace-heading analytics-heading" data-i18n="analytics_heading">Reporting overview</h1>
             <div class="analytics-toolbar">
                 <div class="analytics-window">
-                <label class="analytics-range-label" for="timeRange">Reporting window</label>
+                <label class="analytics-range-label" for="timeRange" data-i18n="analytics_window">Reporting window</label>
                 <select id="timeRange" class="analytics-select">
-                    <option value="30">Last 30 days</option>
-                    <option value="14">Last 14 days</option>
-                    <option value="7">Last 7 days</option>
+                    <option value="30" data-i18n="analytics_last30">Last 30 days</option>
+                    <option value="14" data-i18n="analytics_last14">Last 14 days</option>
+                    <option value="7" data-i18n="analytics_last7">Last 7 days</option>
                 </select>
                 </div>
                 <div class="analytics-tool-actions">
                 <button id="refreshAnalytics" class="workspace-secondary" type="button">
-                    <svg class="control-icon" aria-hidden="true" focusable="false"><use href="{{ versioned_asset(request, 'icons.svg') }}#refresh"></use></svg> Refresh
+                    <svg class="control-icon" aria-hidden="true" focusable="false"><use href="{{ versioned_asset(request, 'icons.svg') }}#refresh"></use></svg><span dir="auto" data-i18n="analytics_refresh">Refresh</span>
                 </button>
-                <button id="exportSnapshot" type="button" class="workspace-secondary analytics-export" disabled title="Download an offline copy of this dashboard (HTML; print it to save as PDF)">
-                    <svg class="control-icon" aria-hidden="true" focusable="false"><use href="{{ versioned_asset(request, 'icons.svg') }}#download"></use></svg> Export snapshot
+                <button id="exportSnapshot" type="button" class="workspace-secondary analytics-export" disabled data-i18n-title="analytics_snapshot_hint" title="Download an offline copy of this dashboard (HTML; print it to save as PDF)">
+                    <svg class="control-icon" aria-hidden="true" focusable="false"><use href="{{ versioned_asset(request, 'icons.svg') }}#download"></use></svg><span dir="auto" data-i18n="analytics_snapshot">Export snapshot</span>
                 </button>
-                <button id="exportCsv" type="button" class="workspace-secondary analytics-export" disabled title="Download the numbers in this window as CSV for Excel">
-                    <svg class="control-icon" aria-hidden="true" focusable="false"><use href="{{ versioned_asset(request, 'icons.svg') }}#download"></use></svg> Export CSV
+                <button id="exportCsv" type="button" class="workspace-secondary analytics-export" disabled data-i18n-title="analytics_csv_hint" title="Download the numbers in this window as CSV for Excel">
+                    <svg class="control-icon" aria-hidden="true" focusable="false"><use href="{{ versioned_asset(request, 'icons.svg') }}#download"></use></svg><span dir="auto" data-i18n="analytics_csv">Export CSV</span>
                 </button>
                 </div>
             </div>
-            <p id="analyticsStatus" class="analytics-status" role="status" aria-live="polite">Loading analytics…</p>
+            <p id="analyticsStatus" class="analytics-status" role="status" aria-live="polite" data-i18n="analytics_loading">Loading analytics…</p>
             <p id="analyticsTimezone" class="analytics-meta"></p>
 
             <!-- KPI ROW -->
@@ -53,54 +53,54 @@
             <!-- CHARTS -->
             <div class="chart-row">
                 <div class="workspace-surface chart-card wide">
-                    <p class="chart-card__title"><svg class="chart-card__icon" aria-hidden="true" focusable="false"><use href="{{ versioned_asset(request, 'icons.svg') }}#queries"></use></svg>Queries per day</p>
+                    <p class="chart-card__title"><svg class="chart-card__icon" aria-hidden="true" focusable="false"><use href="{{ versioned_asset(request, 'icons.svg') }}#queries"></use></svg><span data-i18n="analytics_queries_day">Queries per day</span></p>
                     <p class="chart-card__meta" id="queriesDayMeta"></p>
-                    <canvas id="chartQueriesDay"></canvas>
+                    <canvas id="chartQueriesDay" role="img" aria-label="Queries per day" data-i18n-label="analytics_queries_day"></canvas>
                 </div>
                 <div class="workspace-surface chart-card">
-                    <p class="chart-card__title"><svg class="chart-card__icon" aria-hidden="true" focusable="false"><use href="{{ versioned_asset(request, 'icons.svg') }}#feedback"></use></svg>Feedback outcomes</p>
+                    <p class="chart-card__title"><svg class="chart-card__icon" aria-hidden="true" focusable="false"><use href="{{ versioned_asset(request, 'icons.svg') }}#feedback"></use></svg><span data-i18n="analytics_feedback">Feedback outcomes</span></p>
                     <p class="chart-card__meta" id="feedbackMeta"></p>
-                    <canvas id="chartFeedback"></canvas>
+                    <canvas id="chartFeedback" role="img" aria-label="Feedback outcomes" data-i18n-label="analytics_feedback"></canvas>
                 </div>
             </div>
 
             <div class="chart-row three-cards">
                 <div class="workspace-surface chart-card">
-                    <p class="chart-card__title"><svg class="chart-card__icon" aria-hidden="true" focusable="false"><use href="{{ versioned_asset(request, 'icons.svg') }}#depth"></use></svg>Conversation depth</p>
+                    <p class="chart-card__title"><svg class="chart-card__icon" aria-hidden="true" focusable="false"><use href="{{ versioned_asset(request, 'icons.svg') }}#depth"></use></svg><span data-i18n="analytics_depth">Conversation depth</span></p>
                     <p class="chart-card__meta" id="depthMeta"></p>
-                    <canvas id="chartDepth"></canvas>
+                    <canvas id="chartDepth" role="img" aria-label="Conversation depth" data-i18n-label="analytics_depth"></canvas>
                 </div>
                 <div class="workspace-surface chart-card">
-                    <p class="chart-card__title"><svg class="chart-card__icon" aria-hidden="true" focusable="false"><use href="{{ versioned_asset(request, 'icons.svg') }}#duration"></use></svg>Completion duration</p>
+                    <p class="chart-card__title"><svg class="chart-card__icon" aria-hidden="true" focusable="false"><use href="{{ versioned_asset(request, 'icons.svg') }}#duration"></use></svg><span data-i18n="analytics_duration">Completion duration</span></p>
                     <p class="chart-card__meta" id="durationMeta"></p>
-                    <canvas id="chartDuration"></canvas>
+                    <canvas id="chartDuration" role="img" aria-label="Completion duration" data-i18n-label="analytics_duration"></canvas>
                 </div>
                 <div class="workspace-surface chart-card">
-                    <p class="chart-card__title"><svg class="chart-card__icon" aria-hidden="true" focusable="false"><use href="{{ versioned_asset(request, 'icons.svg') }}#users"></use></svg>Users who queried per day</p>
+                    <p class="chart-card__title"><svg class="chart-card__icon" aria-hidden="true" focusable="false"><use href="{{ versioned_asset(request, 'icons.svg') }}#users"></use></svg><span data-i18n="analytics_users_day">Users who queried per day</span></p>
                     <p class="chart-card__meta" id="usersDayMeta"></p>
-                    <canvas id="chartUsersDay"></canvas>
+                    <canvas id="chartUsersDay" role="img" aria-label="Users who queried per day" data-i18n-label="analytics_users_day"></canvas>
                 </div>
             </div>
 
             <div class="chart-row">
                 <div class="workspace-surface chart-card wide">
-                    <p class="chart-card__title"><svg class="chart-card__icon" aria-hidden="true" focusable="false"><use href="{{ versioned_asset(request, 'icons.svg') }}#states"></use></svg>Query states</p>
+                    <p class="chart-card__title"><svg class="chart-card__icon" aria-hidden="true" focusable="false"><use href="{{ versioned_asset(request, 'icons.svg') }}#states"></use></svg><span data-i18n="analytics_states">Query states</span></p>
                     <p class="chart-card__meta" id="statesMeta"></p>
-                    <canvas id="chartStates"></canvas>
+                    <canvas id="chartStates" role="img" aria-label="Query states" data-i18n-label="analytics_states"></canvas>
                 </div>
                 <div class="workspace-surface chart-card">
-                    <p class="chart-card__title"><svg class="chart-card__icon" aria-hidden="true" focusable="false"><use href="{{ versioned_asset(request, 'icons.svg') }}#weekly"></use></svg>Weekday comparison</p>
+                    <p class="chart-card__title"><svg class="chart-card__icon" aria-hidden="true" focusable="false"><use href="{{ versioned_asset(request, 'icons.svg') }}#weekly"></use></svg><span data-i18n="analytics_weekly">Weekday comparison</span></p>
                     <p class="chart-card__meta" id="weeklyMeta">Independent 7-day windows (UTC)</p>
-                    <canvas id="chartWeekly"></canvas>
+                    <canvas id="chartWeekly" role="img" aria-label="Weekday comparison" data-i18n-label="analytics_weekly"></canvas>
                 </div>
             </div>
 
             <div class="chart-row">
                 <div class="workspace-surface chart-card extra-wide">
-                    <p class="chart-card__title"><svg class="chart-card__icon" aria-hidden="true" focusable="false"><use href="{{ versioned_asset(request, 'icons.svg') }}#heatmap"></use></svg>Weekday × hour activity</p>
+                    <p class="chart-card__title"><svg class="chart-card__icon" aria-hidden="true" focusable="false"><use href="{{ versioned_asset(request, 'icons.svg') }}#heatmap"></use></svg><span data-i18n="analytics_heatmap">Weekday × hour activity</span></p>
                     <p class="chart-card__meta" id="heatmapMeta"></p>
                     <div id="heatmapContainer" class="heatmap-wrapper"></div>
-                    <details id="heatmapDetails" class="heatmap-details"><summary>Read weekday and hour counts</summary><div id="heatmapSummary"></div></details>
+                    <details id="heatmapDetails" class="heatmap-details"><summary data-i18n="analytics_heatmap_table">Read weekday and hour counts</summary><div id="heatmapSummary"></div></details>
                 </div>
             </div>
 
@@ -110,6 +110,7 @@
     <div class="workspace-scrim" hidden></div>
 </div>
 
+<script src="{{ versioned_asset(request, 'js/i18n.js') }}" integrity="{{ asset_integrity('js/i18n.js') }}" crossorigin="anonymous"></script>
 <script src="{{ versioned_asset(request, 'js/workspace.js') }}" integrity="{{ asset_integrity('js/workspace.js') }}" crossorigin="anonymous"></script>
 <script src="{{ url_for('static', path='vendor/chart.js/4.5.1/chart.umd.js') }}" integrity="{{ vendor_integrity('vendor/chart.js/4.5.1/chart.umd.js') }}" crossorigin="anonymous"></script>
 <script src="{{ versioned_asset(request, 'js/analytics.js') }}" integrity="{{ asset_integrity('js/analytics.js') }}" crossorigin="anonymous"></script>

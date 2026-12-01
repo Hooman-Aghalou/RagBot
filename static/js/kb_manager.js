@@ -37,10 +37,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     let activeNotice;
-    const languageButtons = document.querySelectorAll('.lang-option[data-lang]');
     function renderLanguage() {
         document.documentElement.lang = I18N.lang;
-        document.documentElement.dir = I18N.lang === 'fa' ? 'rtl' : 'ltr';
         if (activeNotice) {
             const {text, key, values} = activeNotice;
             text.textContent = I18N.t(key, values);
@@ -48,12 +46,6 @@ document.addEventListener('DOMContentLoaded', () => {
         for (const time of document.querySelectorAll('.kb-version time[datetime]')) {
             time.textContent = formatVersionDate(time.dateTime);
         }
-        for (const button of languageButtons) {
-            button.setAttribute('aria-pressed', String(button.dataset.lang === I18N.lang));
-        }
-    }
-    for (const button of languageButtons) {
-        button.addEventListener('click', () => I18N.setLanguage(button.dataset.lang));
     }
     window.addEventListener('languagechange', renderLanguage);
     renderLanguage();

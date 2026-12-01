@@ -144,6 +144,10 @@ class SessionCreateRequest(BaseModel):
     title: str = "New Chat"
 
 
+class SessionRenameRequest(BaseModel):
+    title: str
+
+
 class MessageRequest(BaseModel):
     role: str
     content: str
@@ -510,7 +514,7 @@ app.state.health_phase = "starting"
 
 @app.middleware("http")
 async def browser_auth_middleware(request: Request, call_next):
-    return await web_auth_middleware(request, call_next, db_manager)
+    return await web_auth_middleware(request, call_next, db_manager, templates)
 
 
 @app.middleware("http")
@@ -991,6 +995,22 @@ async def toggle_pin_session(session_id: str, user: WebUser, request: Request):
         return {"success": True, "message": "Pin status updated", "session": updated}
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
+
+
+@app.patch("/api/sessions/{session_id}/title")
+async def rename_session(session_id: str, req: SessionRenameRequest, user: WebUser):
+    title = req.title.strip()
+    if not 1 <= len(title) <= 255 or any(ord(char) < 32 or ord(char) == 127 for char in title):
+        raise HTTPException(status_code=422, detail="Invalid conversation name")
+    # Keep the authorization predicate in the write, including for concurrent deletions.
+    session = await require_owned_session(session_id, user)
+    renamed = await blocking_runner.run(
+        db_manager.rename_session, session["id"], user.id, title,
+        wait_for_completion_on_cancel=True,
+    )
+    if not renamed:
+        raise HTTPException(status_code=404, detail="Session not found")
+    return renamed
 
 
 # ----------------------------------------------------------------------

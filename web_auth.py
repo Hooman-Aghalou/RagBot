@@ -14,7 +14,7 @@ from typing import Annotated
 from urllib.parse import urlsplit
 
 from fastapi import Depends, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from web_permissions import permissions_for, permissions_for_user, landing_for, route_permission
 from starlette.concurrency import run_in_threadpool
 
@@ -182,20 +182,7 @@ def web_route(path: str, method: str = "GET") -> bool:
     return True
 
 
-def forbidden_page() -> HTMLResponse:
-    return HTMLResponse(
-        '<!doctype html><html lang="en"><meta charset="utf-8">'
-        '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        '<title>Access denied</title><body style="font:1rem system-ui;'
-        'max-width:40rem;margin:10vh auto;padding:1rem">'
-        '<h1>Access denied / دسترسی مجاز نیست</h1>'
-        '<p>Your current role does not allow this page.</p>'
-        '<a href="/access-denied">Account access</a></body></html>',
-        status_code=403, headers={"Cache-Control": "no-store"},
-    )
-
-
-async def web_auth_middleware(request: Request, call_next, db):
+async def web_auth_middleware(request: Request, call_next, db, templates):
     path = request.url.path
     if (request.method in {"GET", "HEAD"} and path in {"/", "/app"}
             and request.scope["scheme"] == "http"
@@ -227,7 +214,11 @@ async def web_auth_middleware(request: Request, call_next, db):
         permission = route_permission(request.method, path)
         if permission is None or permission not in permissions_for_user(row.get("role"), row["id"]):
             if not path.startswith("/api/") and not path.startswith("/knowledge-base/api/"):
-                return forbidden_page()
+                return templates.TemplateResponse(
+                    request=request, name="access_denied.html", status_code=403,
+                    context={"return_path": landing_for(row.get("role")), "denied_page": True},
+                    headers={"Cache-Control": "no-store"},
+                )
             return JSONResponse(
                 {"detail": "Permission denied", "required_permission": permission},
                 status_code=403, headers={"Cache-Control": "no-store"},

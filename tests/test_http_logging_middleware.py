@@ -293,6 +293,16 @@ class HttpLoggingMiddlewareTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(events[1]["data"]["response"]["body_omitted"])
         self.assertNotIn("FILE RESPONSE PRIVATE BYTES", self.stream.getvalue())
 
+    async def test_session_titles_are_forwarded_without_body_logging(self):
+        payload = b'{"title":"synthetic private title"}'
+        sent = await exchange(HttpLoggingMiddleware(echo_app, self.settings),
+                              path="/api/sessions/123/title", method="PATCH", body=payload)
+        self.assertEqual(sent[0]["status"], 200)
+        self.assertNotIn("synthetic private title", self.stream.getvalue())
+        events = self.events()
+        self.assertTrue(events[0]["data"]["request"]["body_omitted"])
+        self.assertTrue(events[1]["data"]["response"]["body_omitted"])
+
     async def test_disabled_flags_avoid_body_sanitizer(self):
         settings = LoggingSettings(environment="test", request_body=False, response_body=False)
         with mock.patch("utils.http_logging_middleware.sanitize_body", side_effect=AssertionError("body work")):

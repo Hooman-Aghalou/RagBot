@@ -22,7 +22,6 @@
 }
 .users-primary { margin-top: 17px; }
 .users-primary:disabled { cursor: wait; }
-.users-workspace.rtl .users-page { direction: rtl; font-family: Vazirmatn, Inter, sans-serif; }
 @media (max-width: 600px) {
     .users-grid { grid-template-columns: minmax(0,1fr); gap: 12px; margin-top: 16px; }
     .users-primary { width: 100%; }

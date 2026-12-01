@@ -33,7 +33,7 @@
 .kb-empty svg { width: 25px; height: 25px; color: var(--accent); }
 .kb-documents {
     overflow: auto; min-width: 0; padding: 22px 18px; scrollbar-width: thin;
-    background: linear-gradient(150deg, color-mix(in srgb, var(--sage) 46%, var(--panel)), var(--panel) 45%);
+    background: var(--panel);
     border-left: 1px solid var(--line);
 }
 .kb-documents-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }

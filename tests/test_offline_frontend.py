@@ -214,6 +214,8 @@ def test_rendered_assets_have_integrity_and_icons_resolve() -> None:
     ids = {symbol.get("id") for symbol in sprite.find_all("symbol")}
     for name, html in _render_templates().items():
         soup = BeautifulSoup(html, "html.parser")
+        scripts = [node["src"].split("/")[-1] for node in soup.select("script[src]")]
+        assert scripts.index("i18n.js") < scripts.index("workspace.js"), name
         for node in soup.select("script[src], link[rel=stylesheet]"):
             target = node.get("src") or node.get("href")
             relative = urlsplit(target).path.removeprefix("/static/")
@@ -240,12 +242,12 @@ def test_knowledge_base_loads_fixed_control_icon_sizing() -> None:
         path = _static_path(link["href"])
         assert path is not None
         loaded_css.append(path)
-    assert STATIC_DIR / "css/web_controls.css" in loaded_css
+    assert STATIC_DIR / "css/workspace.css" in loaded_css
     assert STATIC_DIR / "css/analytics.css" not in loaded_css
     rules = []
     for path in loaded_css:
         text = path.read_text(encoding="utf-8")
-        rules.extend(re.findall(r"(?m)^\s*\.control-icon\s*\{([^{}]*)\}", text))
+        rules.extend(re.findall(r"(?m)^\s*(?:\.workspace-body )?\.control-icon\s*\{([^{}]*)\}", text))
     assert rules, "KB page does not load a .control-icon sizing rule"
     declarations = dict(re.findall(r"([a-z-]+)\s*:\s*([^;]+);", rules[-1]))
     assert declarations["width"].strip() == "16px"

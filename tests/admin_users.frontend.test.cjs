@@ -21,7 +21,7 @@ class Element {
 }
 const ids = ['usersForm','usersSubmit','usersError','usersStatus','usersTheme', ...Object.keys(valid).flatMap(k=>['user-'+k,'error-'+k])];
 const elements = Object.fromEntries(ids.map(k=>[k,new Element()]));
-const language = ['fa','en'].map(lang=>Object.assign(new Element(),{dataset:{lang}}));
+const language = new Element();
 elements['user-role'].options = roles.map(value=>({value}));
 const classes = new Set();
 const writes=[];
@@ -29,17 +29,19 @@ const documentEvents=[];
 const windowEvents={};
 const requests=[];
 let respond;
-const context={console, URL, Request, Headers, TextEncoder, CustomEvent:class {constructor(type, args){this.type=type;Object.assign(this,args);}},
+const context={console, URL, Request, Headers, TextEncoder, Event, CustomEvent:class {constructor(type, args){this.type=type;Object.assign(this,args);}},
   localStorage:{getItem:()=>null,setItem:(k,v)=>writes.push([k,v])},
-  document:{cookie:'ragbot_web_csrf=synthetic-csrf',documentElement:{}, body:{classList:{toggle(k,on){const value=on??!classes.has(k);value?classes.add(k):classes.delete(k);return value;}}},
-    getElementById:k=>elements[k],addEventListener:(type,fn)=>documentEvents.push(fn),querySelectorAll:selector=>selector==='[data-lang]'?language:[]},
+  document:{cookie:'ragbot_web_csrf=synthetic-csrf',documentElement:{dir:"ltr", dataset:{}}, body:{classList:{toggle(k,on){const value=on??!classes.has(k);value?classes.add(k):classes.delete(k);return value;}}},
+    getElementById:k=>elements[k],addEventListener:(type,fn)=>documentEvents.push(fn),querySelectorAll:()=>[],querySelector:selector=>({'[data-workspace-theme]':elements.usersTheme,'[data-workspace-language]':language})[selector]||null},
 };
 context.window={location:{href:'http://localhost:8000/admin/users',origin:'http://localhost:8000',assign:()=>{}},
   fetch:(url,options)=>{requests.push({url,options});return new Promise(resolve=>{respond=resolve;});},
-  addEventListener:(type,fn)=>{windowEvents[type]=fn;},dispatchEvent:e=>windowEvents[e.type]?.(e)};
+  matchMedia:()=>({matches:false,addEventListener(){}}),
+  addEventListener:(type,fn)=>{(windowEvents[type] ||= []).push(fn);},
+  dispatchEvent:e=>windowEvents[e.type]?.forEach(fn=>fn(e))};
 context.fetch=(...args)=>context.window.fetch(...args);
 vm.createContext(context);
-for (const file of ['web_auth.js','i18n.js','admin_users.js']) vm.runInContext(fs.readFileSync('static/js/'+file,'utf8'),context);
+for (const file of ['web_auth.js','i18n.js','workspace.js','admin_users.js']) vm.runInContext(fs.readFileSync('static/js/'+file,'utf8'),context);
 for (const callback of documentEvents) callback();
 function fill(data=valid){for(const [k,v] of Object.entries(data)) elements['user-'+k].value=v;}
 function submit(){return elements.usersForm.listeners.submit({preventDefault(){}});}
@@ -73,8 +75,9 @@ function response(status,data){respond({status,ok:status<300,json:async()=>data}
   await duplicate;
   assert.equal(elements['error-email'].textContent,'Email already exists.');
   assert.ok(!elements.usersError.textContent.includes('NEVER-DISPLAY-THIS'));
-  language[0].listeners.click();
-  assert.equal(context.document.documentElement.dir,'rtl');
+  language.listeners.click();
+  assert.equal(language.textContent,'فارسی');
+  assert.equal(context.document.documentElement.dir,'ltr');
   assert.equal(context.document.documentElement.lang,'fa');
   assert.equal(elements.usersSubmit.textContent,'افزودن کاربر');
   assert.equal(elements['error-email'].textContent,'ایمیل از قبل وجود دارد.');

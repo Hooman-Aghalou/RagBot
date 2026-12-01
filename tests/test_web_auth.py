@@ -23,6 +23,12 @@ class FakeDatabase:
     def get_session_by_id(self, session_id):
         return self.chats.get(session_id)
 
+    def rename_session(self, session_id, user_id, title):
+        row = self.chats.get(session_id)
+        if row and row["user_id"] == user_id and row.get("status") != "deleted":
+            row["title"] = title
+            return {"id": session_id, "title": title}
+
     def query_owned_by_user(self, query_id, user_id):
         return query_id == (100 if user_id == 1 else 200)
 
@@ -147,6 +153,24 @@ def test_two_users_redaction_ownership_and_csrf(setup):
         assert bob.get("/api/mass-answer/jobs/test-job", headers={"X-Job-Access": job_access}).status_code == 404
         assert alice.get("/api/mass-answer/jobs/test-job").status_code == 404
         assert bob.delete("/api/mass-answer/jobs/test-job", headers={**csrf(bob), "X-Job-Access": job_access}).status_code == 404
+
+
+def test_session_title_requires_csrf_and_owner_and_accepts_a_trimmed_name(setup):
+    with TestClient(main.app) as client:
+        login(client, "alice")
+        own = "/api/sessions/10/title"
+        body = {"title": "  پیگیری کارت  "}
+        assert client.patch(own, json=body).status_code == 403
+        foreign = client.patch("/api/sessions/20/title", json=body, headers=csrf(client))
+        assert foreign.status_code == 404
+        assert "title" not in setup.chats[20]
+        for invalid in (" ", "a" * 256, "one\x00two", "one\ntwo"):
+            assert client.patch(own, json={"title": invalid}, headers=csrf(client)).status_code == 422
+        response = client.patch(own, json=body, headers=csrf(client))
+        assert response.json() == {"id": 10, "title": "پیگیری کارت"}
+        assert setup.chats[10]["title"] == "پیگیری کارت"
+        setup.chats[10]["status"] = "deleted"
+        assert client.patch(own, json=body, headers=csrf(client)).status_code == 404
 
 
 def test_only_browser_asr_origin_is_rendered_in_signed_in_composer(setup, monkeypatch):

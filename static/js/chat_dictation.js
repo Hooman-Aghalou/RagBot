@@ -20,7 +20,6 @@ class ChatDictation {
   constructor(chat, mic) {
     this.chat = chat;
     this.mic = mic;
-    this.stopButton = document.getElementById('dictationStop');
     this.cancelButton = document.getElementById('dictationCancel');
     this.status = document.getElementById('dictationStatus');
     this.origin = mic.dataset.asrOrigin;
@@ -43,8 +42,10 @@ class ChatDictation {
     this.render();
     if (!this.mimeType) return;
 
-    this.mic.addEventListener('click', () => this.start());
-    this.stopButton.addEventListener('click', () => this.stop());
+    this.mic.addEventListener('click', () => {
+      if (this.operation?.phase === 'recording') this.stop();
+      else this.start();
+    });
     this.cancelButton.addEventListener('click', () => this.finish('dictation_cancelled', true));
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
@@ -128,12 +129,13 @@ class ChatDictation {
 
   render() {
     const phase = this.operation?.phase;
-    this.mic.disabled = !this.ready || this.chat.isLocked || this.chat.isSending || Boolean(phase);
+    const recording = phase === 'recording';
+    this.mic.disabled = !recording && (!this.ready || this.chat.isLocked || this.chat.isSending || Boolean(phase));
     this.mic.dataset.phase = phase || '';
     this.mic.setAttribute('aria-busy', String(phase === 'transcribing'));
-    this.stopButton.hidden = phase !== 'recording';
+    this.mic.setAttribute('aria-pressed', String(recording));
     this.cancelButton.hidden = !phase;
-    const label = I18N.t(this.chat.isLocked && this.origin ? 'lock_placeholder' :
+    const label = I18N.t(recording ? 'dictation_stop' : this.chat.isLocked && this.origin ? 'lock_placeholder' :
       this.ready ? 'dictation_start' : 'dictation_unavailable');
     this.mic.setAttribute('aria-label', label);
     this.mic.title = label;
@@ -182,6 +184,7 @@ class ChatDictation {
       operation.recordingTimer = setTimeout(() => this.stop(), ChatDictation.#recordingLimit);
       this.message = 'dictation_recording';
       this.render();
+      if (restoreFocus && document.activeElement === this.cancelButton) this.mic.focus();
     } catch {
       this.finish('dictation_capture_error', true);
     }
@@ -196,7 +199,7 @@ class ChatDictation {
     }
     operation.phase = 'transcribing';
     this.message = 'dictation_transcribing';
-    const moveFocus = document.activeElement === this.stopButton;
+    const moveFocus = document.activeElement === this.mic;
     clearTimeout(operation.recordingTimer);
     try {
       // Keep the audio track live until the recorder has flushed its final data.
@@ -255,6 +258,7 @@ class ChatDictation {
       } else {
         const draft = this.chat.textarea.value;
         this.chat.textarea.value = draft + (draft && !/\s$/.test(draft) ? ' ' : '') + transcript;
+        this.chat.textarea.dispatchEvent(new Event('input'));
         this.finish('dictation_added', true);
       }
     } catch {
@@ -270,7 +274,7 @@ class ChatDictation {
 
   finish(message, restoreFocus = false) {
     const operation = this.operation;
-    const moveFocus = restoreFocus && [this.stopButton, this.cancelButton].includes(document.activeElement);
+    const moveFocus = restoreFocus && [this.mic, this.cancelButton].includes(document.activeElement);
     this.operation = null;
     this.message = message;
     if (operation) {

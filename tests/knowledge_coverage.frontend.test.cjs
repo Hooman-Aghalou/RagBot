@@ -341,7 +341,7 @@ test('the Checks table shows the prompt version and a prompt change blocks resum
     const h = await harness(true, data), { $ } = h;
     try {
         const header = fs.readFileSync('templates/knowledge_coverage.html', 'utf8');
-        assert.match(header, /<th scope="col">State<\/th><th scope="col">Prompt<\/th>/);
+        assert.match(header, /<th scope="col"[^>]*>State<\/th><th scope="col"[^>]*>Prompt<\/th>/);
         const [first, second] = $('Checks').children;
         assert.equal(first.children.length, 7);
         assert.equal(first.children[5].textContent, '0123456789ab');
@@ -510,7 +510,7 @@ test('Has suggestion filters with suggested=1 and Stop suggestions posts cancel'
     const data = fixture(); data.suggestions = { queued: 2, active_row: 1, done: 0, errors: 0, eligible: 3 };
     const h = await harness(true, data), { $ } = h;
     try {
-        assert.match(fs.readFileSync('templates/knowledge_coverage.html', 'utf8'), /<option value="suggested">Has suggestion<\/option>/);
+        assert.match(fs.readFileSync('templates/knowledge_coverage.html', 'utf8'), /<option value="suggested"[^>]*>Has suggestion<\/option>/);
         await h.booted.actions.open(RUN);
         $('Filter').value = 'suggested'; $('Filter').dispatch('change'); await tick();
         const rowsCall = h.requests.filter(r => r.url.includes('/rows?')).pop().url;

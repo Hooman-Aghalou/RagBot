@@ -87,6 +87,7 @@ ROUTES = (
     ("POST", r"/api/sessions/[^/]+/message", "sessions"),
     ("GET", r"/api/sessions/[^/]+/messages", "sessions"),
     ("PATCH", r"/api/sessions/[^/]+/pin", "sessions"),
+    ("PATCH", r"/api/sessions/[^/]+/title", "sessions"),
     ("POST", r"/api/sessions/[^/]+/satisfaction", "sessions"),
     ("GET", r"/api/sessions/[^/]+/download", "downloads"),
     ("PATCH", r"/api/queries/[^/]+/feedback", "feedback"),

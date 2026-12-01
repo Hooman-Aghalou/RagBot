@@ -16,7 +16,7 @@ function makePage(canWrite, versions = [], options = {}) {
     constructor(id = '') {
       this.id = id;
       this.children = [];
-      this.handlers = {};
+      this.handlers = {}; this.dataset = {};
       this.html = '';
       this.value = '';
       this.classList = { add() {}, remove() {}, toggle() {} };
@@ -36,6 +36,14 @@ function makePage(canWrite, versions = [], options = {}) {
     addEventListener(name, handler) { this.handlers[name] = handler; }
     click() { this.handlers.click?.({ target: this }); }
     focus() { this.focused = true; }
+    dispatchEvent() {}
+    setAttribute(name, value) { this[name] = value; }
+    querySelector(selector) {
+      if (selector === '.kb-dialog-notice') return this.notice ||= new Element();
+      return null;
+    }
+    showModal() { this.open = true; }
+    close() { this.open = false; }
     remove() {}
   }
   const ids = ['document-sidebar-list', 'chunks-workspace-wrapper', 'kb-search-input',
@@ -46,8 +54,10 @@ function makePage(canWrite, versions = [], options = {}) {
     'new-chunk-answer', 'new-chunk-operator-name', 'new-chunk-main-category', 'new-chunk-sub-category');
   ids.forEach((id) => nodes.set(id, new Element(id)));
   const document = {
+    documentElement: { dir: "ltr" },
     body: { dataset: { canWrite: String(canWrite) } },
-    addEventListener(name, handler) { if (name === 'DOMContentLoaded') this.ready = handler; },
+    ready: [],
+    addEventListener(name, handler) { if (name === 'DOMContentLoaded') this.ready.push(handler); },
     createElement() { const node = new Element(); created.push(node); return node; },
     getElementById(id) {
       if (id === 'history-btn-7' || (canWrite && /^(sync-btn-7|delete-btn-7|revert-btn-9|global-add-chunk-trigger)$/.test(id))) {
@@ -55,7 +65,7 @@ function makePage(canWrite, versions = [], options = {}) {
       }
       return nodes.get(id) || null;
     },
-    querySelectorAll() { return created.filter((node) => node.className?.includes('sidebar-doc-node')); },
+    querySelectorAll(selector) { return selector === '.sidebar-doc-node' ? created.filter((node) => node.className?.includes('sidebar-doc-node')) : []; },
   };
   const chunk = options.chunk || { id: 7, chunk_index: 0, is_qa: true,
     question: 'Question', answer: 'Full answer\nsecond line', main_category: 'Synthetic', sub_category: 'Review' };
@@ -68,8 +78,13 @@ function makePage(canWrite, versions = [], options = {}) {
     if (url.endsWith('/versions')) return { versions };
     return { chunks: [chunk], has_more: false };
   } });
-  vm.runInNewContext(script, { document, fetch, setTimeout, alert() {}, confirm() { return false; } });
-  document.ready();
+  const context = vm.createContext({
+    document, fetch, setTimeout, Event, window: new EventTarget(),
+    localStorage: { getItem: () => 'fa' }, alert() {}, confirm() { return false; }
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'static/js/i18n.js'), 'utf8'), context);
+  vm.runInContext(script, context);
+  document.ready.forEach(callback => callback());
   return { nodes, created, document, requests };
 }
 

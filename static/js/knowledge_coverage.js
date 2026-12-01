@@ -2,6 +2,9 @@
 (function (global) {
     'use strict';
     const API = '/api/knowledge-coverage/';
+    const t = (key, fallback, values) => typeof I18N === 'undefined'
+        ? fallback : (I18N.has(`coverage_${key}`) ? I18N.t(`coverage_${key}`, values) : fallback);
+
     const RESULT_LABELS = {
         answered: 'Answered', answered_combined: 'Answered by combining', partial: 'Partly answered',
         not_answered: 'Not answered', chitchat: 'Chit-chat', error: 'Error', waiting: 'Waiting'
@@ -48,9 +51,9 @@
     const PAGE_SIZE = 50;
     const CLIP_CHARS = 480, CLIP_LINES = 6;
 
-    function label(result) { return RESULT_LABELS[result || 'waiting'] || String(result); }
-    function reason(code) { return ERROR_REASONS[code] || String(code || ''); }
-    function phase(name) { return PHASES[name] || String(name || ''); }
+    function label(result) { const code = result || 'waiting'; return RESULT_LABELS[code] ? t(code, RESULT_LABELS[code]) : String(result); }
+    function reason(code) { return ERROR_REASONS[code] ? t(code, ERROR_REASONS[code]) : String(code || ''); }
+    function phase(name) { return PHASES[name] ? t(name === 'initial' ? 'initial' : 'wider_search', PHASES[name]) : String(name || ''); }
     function node(document, tag, text, className) {
         const n = document.createElement(tag);
         if (text !== undefined && text !== null) n.textContent = String(text);
@@ -61,7 +64,9 @@
         keep = Number(keep); batchSize = Number(batchSize);
         if (!Number.isInteger(keep) || !Number.isInteger(batchSize) || keep < 1 || batchSize < 1) return '';
         const count = Math.ceil(keep / batchSize), last = keep - (count - 1) * batchSize;
-        return '= ' + count + ' batch' + (count === 1 ? '' : 'es') + ' of ' + batchSize + (last !== batchSize ? ' (last has ' + last + ')' : '');
+        const summary = '= ' + count + ' batch' + (count === 1 ? '' : 'es') + ' of ' + batchSize;
+        return t(count === 1 ? 'one_batch' : 'batch_line', summary, { count, size: batchSize }) +
+            (last !== batchSize ? t('last_batch', ' (last has ' + last + ')', { last }) : '');
     }
     function titles(chunks) { return (chunks || []).map(c => c.title || c.chunk_id).join(' · '); }
     function badge(document, result) {
@@ -70,21 +75,21 @@
         return b;
     }
     function checkingBadge(document) {
-        const b = node(document, 'span', 'Checking…', 'coverage-badge');
+        const b = node(document, 'span', t("checking", "Checking…"), 'coverage-badge');
         b.setAttribute('data-tone', 'active');
         return b;
     }
     function renderCounts(document, container, counts) {
         container.replaceChildren(...Object.keys(RESULT_LABELS).map(key => {
             const cell = node(document, 'div');
-            cell.append(node(document, 'strong', counts && counts[key] !== undefined ? counts[key] : 0), node(document, 'span', RESULT_LABELS[key]));
+            cell.append(node(document, 'strong', counts && counts[key] !== undefined ? counts[key] : 0), node(document, 'span', label(key)));
             return cell;
         }));
     }
     function renderLegend(document, container) {
         container.replaceChildren(...LEGEND.map(([key, text]) => {
             const item = node(document, 'li');
-            item.append(badge(document, key), node(document, 'span', text));
+            item.append(badge(document, key), node(document, 'span', t('legend_' + key, text)));
             return item;
         }));
     }
@@ -96,10 +101,10 @@
         head.append(node(document, 'span', chunk.number, 'coverage-chunk-number'));
         const title = node(document, 'span', chunk.title || chunk.chunk_id, 'coverage-chunk-title'); title.dir = 'auto';
         head.append(title);
-        if (chunk.relied) head.append(node(document, 'span', 'Used', 'coverage-mark coverage-mark--used'));
+        if (chunk.relied) head.append(node(document, 'span', t("used", "Used"), 'coverage-mark coverage-mark--used'));
         item.append(head);
         if (chunk.text === null || chunk.text === undefined) {
-            item.append(node(document, 'p', NOT_SAVED, 'coverage-chunk-missing'));
+            item.append(node(document, 'p', t('no_chunk_text', NOT_SAVED), 'coverage-chunk-missing'));
             return item;
         }
         const body = node(document, 'p', chunk.text, 'coverage-chunk-text'); body.dir = 'auto';
@@ -107,12 +112,12 @@
         const text = String(chunk.text);
         if (text.length > CLIP_CHARS || text.split('\n').length > CLIP_LINES) {
             body.className = 'coverage-chunk-text coverage-chunk-text--clipped';
-            const more = node(document, 'button', 'Show more', 'coverage-more'); more.type = 'button';
+            const more = node(document, 'button', t("more", "Show more"), 'coverage-more'); more.type = 'button';
             more.setAttribute('aria-expanded', 'false');
             more.addEventListener('click', () => {
                 const open = more.getAttribute('aria-expanded') !== 'true';
                 body.className = 'coverage-chunk-text' + (open ? '' : ' coverage-chunk-text--clipped');
-                more.textContent = open ? 'Show less' : 'Show more';
+                more.textContent = open ? t("less", "Show less") : t("more", "Show more");
                 more.setAttribute('aria-expanded', String(open));
             });
             item.append(more);
@@ -123,12 +128,12 @@
         const section = node(document, 'section', undefined, 'coverage-step' + (answered ? ' coverage-step--answer' : ''));
         const head = node(document, 'h3', undefined, 'coverage-step-head');
         head.append(node(document, 'span', heading));
-        if (answered) head.append(node(document, 'span', 'Answer', 'coverage-mark coverage-mark--answer'));
+        if (answered) head.append(node(document, 'span', t("answer", "Answer"), 'coverage-mark coverage-mark--answer'));
         section.append(head);
         if (step.note) {
             const note = node(document, 'p', undefined, 'coverage-step-note');
             const text = node(document, 'span', step.note); text.dir = 'auto';
-            note.append(node(document, 'strong', 'Model note: '), text);
+            note.append(node(document, 'strong', t("model_note", "Model note: ")), text);
             section.append(note);
         }
         const list = node(document, 'ol', undefined, 'coverage-chunks');
@@ -142,25 +147,25 @@
         const facts = [];
         if (view.result === 'error') facts.push(reason(view.error_code));
         if (view.result) {
-            facts.push(view.answer_batch ? 'Answer batch ' + view.answer_batch + (view.answer_phase === 'broader' ? ' (wider)' : '') : 'No answer batch');
-            facts.push((view.model_calls || 0) + ' model call' + (view.model_calls === 1 ? '' : 's'));
+            facts.push(view.answer_batch ? t("answer_batch_num", 'Answer batch ' + view.answer_batch, { number: view.answer_batch }) + (view.answer_phase === 'broader' ? ' (wider)' : '') : t("no_answer_batch", "No answer batch"));
+            facts.push(t(view.model_calls === 1 ? "one_model_call" : "model_calls", (view.model_calls || 0) + ' model call' + (view.model_calls === 1 ? '' : 's'), { count: view.model_calls || 0 }));
             if (view.duration_ms !== null && view.duration_ms !== undefined) facts.push((view.duration_ms / 1000).toFixed(1) + ' s');
         }
         facts.forEach(fact => head.append(node(document, 'span', fact, 'coverage-detail-fact')));
         const parts = [head];
         (view.batches || []).forEach(batch => parts.push(stepBlock(document,
-            'Batch ' + batch.number + ' · ' + phase(batch.phase) + ' · ' + batch.verdict, batch,
+            t("batch", 'Batch ' + batch.number, { number: batch.number }) + ' · ' + phase(batch.phase) + ' · ' + batch.verdict, batch,
             view.result === 'answered' && batch.number === view.answer_batch)));
         if ((view.combines || []).length) {
-            parts.push(node(document, 'h3', 'Combined', 'coverage-detail-section'));
+            parts.push(node(document, 'h3', t("combined", "Combined"), 'coverage-detail-section'));
             view.combines.forEach(combine => parts.push(stepBlock(document,
                 'Combined · ' + phase(combine.phase) + ' · ' + combine.verdict, combine,
                 view.result === 'answered_combined' && combine.verdict === 'complete')));
         }
         if (parts.length === 1) {
-            let empty = 'No batches were checked.';
-            if (!view.result) empty = 'Not checked yet.';
-            else if (view.result === 'chitchat') empty = 'Chit-chat: nothing was searched.';
+            let empty = t("no_batches", "No batches were checked.");
+            if (!view.result) empty = t("not_checked", "Not checked yet.");
+            else if (view.result === 'chitchat') empty = t("chitchat_detail", "Chit-chat: nothing was searched.");
             else if (view.result === 'error') empty = 'Error: ' + reason(view.error_code);
             parts.push(node(document, 'p', empty, 'coverage-hint'));
         }
@@ -177,7 +182,7 @@
     }
 
     // Suggested FAQ ----------------------------------------------------
-    function suggestReason(code) { return SUGGEST_ERRORS[code] || String(code || ''); }
+    function suggestReason(code) { return SUGGEST_ERRORS[code] ? t(code, SUGGEST_ERRORS[code]) : String(code || ''); }
     /* Text nodes for plain parts, <mark> for each [تکمیل شود: ...] placeholder. */
     function withPlaceholders(document, element, value) {
         const text = String(value || '');
@@ -207,40 +212,40 @@
         const canSuggest = options.canStart && eligible;
         if (!suggestion && !busy && !canSuggest) return null;
         const box = node(document, 'section', undefined, 'coverage-suggest');
-        box.append(node(document, 'h3', done ? 'Suggested FAQ' : 'FAQ suggestion', 'coverage-step-head'));
+        box.append(node(document, 'h3', done ? t("suggested_faq", "Suggested FAQ") : t("suggestion", "FAQ suggestion"), 'coverage-step-head'));
         if (done) {
-            box.append(suggestField(document, 'Question', suggestion.faq_question), suggestField(document, 'Answer', suggestion.faq_answer));
+            box.append(suggestField(document, 'Question', suggestion.faq_question), suggestField(document, t("answer", "Answer"), suggestion.faq_answer));
             const missing = suggestion.missing || [];
             if (missing.length) {
                 const list = node(document, 'ul', undefined, 'coverage-suggest-missing');
                 missing.forEach(item => { const li = node(document, 'li', item); li.dir = 'auto'; list.append(li); });
-                box.append(node(document, 'span', 'Missing facts', 'coverage-suggest-label'), list);
+                box.append(node(document, 'span', t("missing_facts", "Missing facts"), 'coverage-suggest-label'), list);
             }
             const titlesById = new Map((suggestion.chunks || []).map(c => [c.chunk_id, c.title || c.chunk_id]));
             const used = (suggestion.used_chunk_ids || []).map(id => titlesById.get(id) || id);
             const usedLine = node(document, 'p', undefined, 'coverage-suggest-used');
-            const usedTitles = node(document, 'span', used.length ? used.join(' · ') : 'none'); usedTitles.dir = 'auto';
-            usedLine.append(node(document, 'span', 'Chunks used: '), usedTitles);
+            const usedTitles = node(document, 'span', used.length ? used.join(' · ') : t('none', 'none')); usedTitles.dir = 'auto';
+            usedLine.append(node(document, 'span', t("used_chunks", "Chunks used: ")), usedTitles);
             box.append(usedLine);
             const numbers = suggestion.unverified_numbers || [];
-            if (numbers.length) box.append(node(document, 'p', 'Check these numbers; they are not in the chunks: ' + numbers.join(', '), 'coverage-suggest-warning'));
+            if (numbers.length) box.append(node(document, 'p', t("check_numbers", 'Check these numbers; they are not in the chunks: ' + numbers.join(', '), { list: numbers.join(', ') }), 'coverage-suggest-warning'));
         } else if (suggestion && suggestion.status === 'error') {
-            box.append(node(document, 'p', 'Suggestion failed: ' + suggestReason(suggestion.error_code), 'coverage-suggest-error'));
+            box.append(node(document, 'p', t("suggest_failure", 'Suggestion failed: ' + suggestReason(suggestion.error_code), { reason: suggestReason(suggestion.error_code) }), 'coverage-suggest-error'));
         } else if (!busy) {
-            box.append(node(document, 'p', 'Draft a FAQ entry from the closest chunks this check saved. It is a draft to read and copy; the knowledge base is not changed.', 'coverage-hint'));
+            box.append(node(document, 'p', t("suggest_hint", "Draft a FAQ entry from the closest chunks this check saved. It is a draft to read and copy; the knowledge base is not changed."), 'coverage-hint'));
         }
-        if (busy && !canSuggest) box.append(node(document, 'p', SUGGEST_MARKS[status], 'coverage-hint'));
+        if (busy && !canSuggest) box.append(node(document, 'p', t(status === 'queued' ? 'suggest_queued' : 'suggesting', SUGGEST_MARKS[status]), 'coverage-hint'));
         const actions = node(document, 'div', undefined, 'coverage-actions');
         if (done) {
-            const copy = node(document, 'button', 'Copy', 'coverage-secondary'); copy.type = 'button';
+            const copy = node(document, 'button', t("copy", "Copy"), 'coverage-secondary'); copy.type = 'button';
             copy.addEventListener('click', async () => {
-                try { await global.navigator.clipboard.writeText(suggestion.faq_question + '\n\n' + suggestion.faq_answer); copy.textContent = 'Copied'; }
-                catch (e) { copy.textContent = 'Copy failed'; }
+                try { await global.navigator.clipboard.writeText(suggestion.faq_question + '\n\n' + suggestion.faq_answer); copy.textContent = t("copied", "Copied"); }
+                catch (e) { copy.textContent = t("copy_error", "Copy failed"); }
             });
             actions.append(copy);
         }
         if (canSuggest) {
-            const button = node(document, 'button', busy ? 'Suggesting…' : (suggestion ? 'Suggest again' : 'Suggest FAQ'), 'coverage-secondary coverage-suggest-button');
+            const button = node(document, 'button', busy ? t("suggesting", "Suggesting…") : (suggestion ? t("suggest_again", "Suggest again") : t("suggest_faq", "Suggest FAQ")), 'coverage-secondary coverage-suggest-button');
             button.type = 'button'; button.disabled = busy;
             button.addEventListener('click', () => { if (options.onSuggest) options.onSuggest(button); });
             actions.append(button);
@@ -255,7 +260,7 @@
     function renderRows(document, tbody, rows, options) {
         options = options || {};
         const expanded = options.expanded || new Set();
-        if (!rows.length) { const tr = node(document, 'tr'); const td = node(document, 'td', 'No rows match.', 'coverage-empty'); td.setAttribute('colspan', '6'); tr.append(td); tbody.replaceChildren(tr); return null; }
+        if (!rows.length) { const tr = node(document, 'tr'); const td = node(document, 'td', t("no_matches", "No rows match."), 'coverage-empty'); td.setAttribute('colspan', '6'); tr.append(td); tbody.replaceChildren(tr); return null; }
         const out = [];
         let activeTr = null;
         rows.forEach(row => {
@@ -265,17 +270,17 @@
             const detail = node(document, 'tr', undefined, 'coverage-detail');
             const toggle = node(document, 'button', String(row.row), 'coverage-link');
             toggle.type = 'button'; toggle.setAttribute('aria-expanded', String(open));
-            toggle.setAttribute('aria-label', 'Show batches for row ' + row.row);
+            toggle.setAttribute('aria-label', t("row_batches", 'Show batches for row ' + row.row, { row: row.row }));
             const cell = node(document, 'td'); cell.append(toggle); tr.append(cell);
             tr.append(node(document, 'td', row.id));
             const q = node(document, 'td', row.question, 'coverage-query'); q.dir = 'auto'; tr.append(q);
             const r = node(document, 'td', undefined, 'coverage-result');
             r.append(active ? checkingBadge(document) : badge(document, row.result));
             if (!active && row.result === 'error') r.append(node(document, 'span', reason(row.error_code), 'coverage-reason'));
-            if (SUGGEST_MARKS[row.suggestion_status]) r.append(node(document, 'span', SUGGEST_MARKS[row.suggestion_status], 'coverage-suggest-mark'));
+            if (SUGGEST_MARKS[row.suggestion_status]) r.append(node(document, 'span', t(row.suggestion_status === 'queued' ? 'suggest_queued' : 'suggesting', SUGGEST_MARKS[row.suggestion_status]), 'coverage-suggest-mark'));
             tr.append(r);
             tr.append(node(document, 'td', row.answer_batch ? row.answer_batch + (row.answer_phase === 'broader' ? ' (wider)' : '') : ''));
-            const t = node(document, 'td', titles(row.answer_chunks)); t.dir = 'auto'; tr.append(t);
+            const answerTitles = node(document, 'td', titles(row.answer_chunks)); answerTitles.dir = 'auto'; tr.append(answerTitles);
             const dcell = node(document, 'td'); dcell.setAttribute('colspan', '6');
             detail.append(dcell); detail.hidden = !open;
             if (open && options.detailFor) options.detailFor(row, dcell);
@@ -296,15 +301,15 @@
             const tr = node(document, 'tr');
             tr.append(node(document, 'td', String(check.created_at || '').replace('T', ' ').slice(0, 19)));
             const f = node(document, 'td', check.file_name); f.dir = 'auto'; tr.append(f);
-            const progress = check.done + '/' + check.row_count + (check.state === 'running' && check.active_row ? ' · row ' + check.active_row : '');
-            tr.append(node(document, 'td', check.row_count), node(document, 'td', progress), node(document, 'td', check.state));
+            const progress = check.done + '/' + check.row_count + (check.state === 'running' && check.active_row ? ' · ' + t("row_progress", 'row ' + check.active_row, { row: check.active_row }) : '');
+            tr.append(node(document, 'td', check.row_count), node(document, 'td', progress), node(document, 'td', t(check.state, check.state)));
             tr.append(node(document, 'td', check.prompt_version || '—'));
             const cell = node(document, 'td', undefined, 'coverage-actions');
             const add = (text, fn) => { const b = node(document, 'button', text, 'coverage-secondary'); b.type = 'button'; b.addEventListener('click', () => fn(check.run_id)); cell.append(b); };
-            add('Open', actions.open);
-            if (canStart && ['queued', 'running'].includes(check.state)) add('Stop', actions.stop);
-            if (canStart && ['cancelled', 'interrupted'].includes(check.state)) add('Resume', actions.resume);
-            if (canStart && FINISHED.includes(check.state)) add('Delete', actions.delete);
+            add(t("open", "Open"), actions.open);
+            if (canStart && ['queued', 'running'].includes(check.state)) add(t('stop', 'Stop'), actions.stop);
+            if (canStart && ['cancelled', 'interrupted'].includes(check.state)) add(t("resume", "Resume"), actions.resume);
+            if (canStart && FINISHED.includes(check.state)) add(t("delete", "Delete"), actions.delete);
             tr.append(cell);
             return tr;
         }));
@@ -324,7 +329,7 @@
         };
         const listDays = $('ListScope')?.dataset.days || '30';
         if (follow) follow.checked = true;
-        function showError(code) { $('Error').textContent = code ? API_ERRORS[code] || 'Error: ' + code : ''; $('Error').hidden = !code; }
+        function showError(code) { $('Error').textContent = code ? t(code === 'Not authenticated' ? 'auth_expired' : code, API_ERRORS[code] || 'Error: ' + code) : ''; $('Error').hidden = !code; }
         function stopFollowing() { if (follow) follow.checked = false; }
         async function call(path, options) {
             const response = await global.fetch(API + path, options);
@@ -347,15 +352,15 @@
             const s = state.suggest || { queued: 0, active_row: null, done: 0, errors: 0, eligible: 0 }, busy = suggestBusy();
             if ($('SuggestAll')) {
                 $('SuggestAll').hidden = !canStart;
-                $('SuggestAll').textContent = 'Suggest for all unanswered (' + s.eligible + ')';
+                $('SuggestAll').textContent = t("suggest_all", 'Suggest for all unanswered (' + s.eligible + ')', { count: s.eligible });
                 $('SuggestAll').disabled = !s.eligible;
             }
-            if ($('SuggestProgress')) { $('SuggestProgress').hidden = !busy; $('SuggestProgress').textContent = 'Suggestions: ' + s.done + '/' + (s.done + s.eligible); }
+            if ($('SuggestProgress')) { $('SuggestProgress').hidden = !busy; $('SuggestProgress').textContent = t("suggest_progress", 'Suggestions: ' + s.done + '/' + (s.done + s.eligible), { done: s.done, total: s.done + s.eligible }); }
             if ($('SuggestStop')) $('SuggestStop').hidden = !(canStart && busy);
         }
         async function suggestRows(payload, button) {
             const text = button && button.textContent;
-            if (button) { button.disabled = true; button.textContent = 'Suggesting…'; }
+            if (button) { button.disabled = true; button.textContent = t("suggesting", "Suggesting…"); }
             try { await post('checks/' + state.open + '/suggestions', payload); await refresh(); }
             catch (e) { showError(e.message); if (button) { button.disabled = false; button.textContent = text; } }
         }
@@ -381,7 +386,7 @@
             }, e => {
                 if (!full) { showError(e.message); return; }
                 if (state.details.get(rowNumber) === entry) state.details.delete(rowNumber);
-                entry.element.textContent = 'Could not load details: ' + e.message;
+                entry.element.textContent = t("detail_error", 'Could not load details: ' + e.message, { reason: e.message });
             });
         }
         // One cached element per opened row: fetched once, again when the row's result changes; a changed
@@ -390,7 +395,7 @@
             const id = state.open, result = row.result || null, status = row.suggestion_status || null;
             let entry = state.details.get(row.row);
             if (!entry || entry.result !== result) {
-                entry = { result, status, element: node(document, 'div', 'Loading details…', 'coverage-detail-body'), view: null, slot: null };
+                entry = { result, status, element: node(document, 'div', t("details_loading", "Loading details…"), 'coverage-detail-body'), view: null, slot: null };
                 state.details.set(row.row, entry);
                 loadDetail(id, row.row, entry, true);
             } else if (entry.status !== status) {
@@ -433,7 +438,7 @@
                 if (active && follow && follow.checked && state.activeTr && typeof state.activeTr.scrollIntoView === 'function') state.activeTr.scrollIntoView({ block: 'nearest' });
             }
             state.total = page.total;
-            $('PageLabel').textContent = page.total ? (offset + 1) + '–' + Math.min(offset + PAGE_SIZE, page.total) + ' of ' + page.total : '';
+            $('PageLabel').textContent = page.total ? t("page_range", (offset + 1) + '–' + Math.min(offset + PAGE_SIZE, page.total) + ' of ' + page.total, { start: offset + 1, end: Math.min(offset + PAGE_SIZE, page.total), total: page.total }) : '';
             $('Previous').disabled = offset === 0;
             $('Next').disabled = offset + PAGE_SIZE >= page.total;
             $('Download').setAttribute('href', API + 'checks/' + id + '/export');
@@ -441,7 +446,7 @@
         async function loadChecks() {
             state.checks = await call('checks' + (state.listAll ? '?all=true' : ''));
             renderChecks(document, $('Checks'), state.checks, canStart, actions,
-                state.listAll ? 'No checks yet.' : 'No checks in the last ' + listDays + ' days.');
+                state.listAll ? t('checks_empty', 'No checks yet.') : t("empty_recent", 'No checks in the last ' + listDays + ' days.', { days: listDays }));
         }
         // Polls every 3 seconds while a check runs or the open check has suggestions queued or active.
         function updateTimer() {
@@ -477,7 +482,7 @@
             stop: stopRun,
             resume: async id => { try { await post('checks/' + id + '/resume'); await refresh(); } catch (e) { showError(e.message); } },
             delete: async id => {
-                if (!global.confirm(DELETE_CONFIRM)) return;
+                if (!global.confirm(t('delete_confirm', DELETE_CONFIRM))) return;
                 try {
                     await call('checks/' + id, { method: 'DELETE' });
                     if (state.open === id) closeResults();
@@ -493,11 +498,12 @@
         }
         async function stopOpen() {
             const button = $('Stop');
-            button.disabled = true; button.textContent = 'Stopping…';
-            try { await stopRun(state.open); } finally { button.disabled = false; button.textContent = 'Stop'; }
+            button.disabled = true; button.textContent = t("stopping", "Stopping…");
+            try { await stopRun(state.open); } finally { button.disabled = false; button.textContent = t('stop', 'Stop'); }
         }
         async function loadDocuments() {
             const listing = await call('documents');
+            $('Documents').removeAttribute?.('data-i18n');
             $('Documents').replaceChildren(...(listing.documents || []).map(doc => {
                 const l = node(document, 'label', undefined, 'coverage-check'), box = node(document, 'input');
                 box.type = 'checkbox'; box.checked = true; box.value = doc.name;
@@ -524,14 +530,27 @@
             finally { $('Start').disabled = false; }
         }
 
+        function updateListLabel() {
+            $('ListAll')?.setAttribute('aria-pressed', String(state.listAll));
+            if ($('ListAll')) $('ListAll').textContent = state.listAll ? t("show_recent", 'Show last ' + listDays + ' days', { days: listDays }) : t('show_all', 'Show all checks');
+            if ($('ListScope')) $('ListScope').textContent = state.listAll ? t("all_checks", "All checks") : t("list_recent", 'Last ' + listDays + ' days', { days: listDays });
+        }
         $('ListAll')?.addEventListener('click', () => {
             state.listAll = !state.listAll;
-            $('ListAll')?.setAttribute('aria-pressed', String(state.listAll));
-            if ($('ListAll')) $('ListAll').textContent = state.listAll ? 'Show last ' + listDays + ' days' : 'Show all checks';
-            if ($('ListScope')) $('ListScope').textContent = state.listAll ? 'All checks' : 'Last ' + listDays + ' days';
+            updateListLabel();
             return refresh();
         });
+        updateListLabel();
         if ($('Legend')) renderLegend(document, $('Legend'));
+        global.addEventListener?.('languagechange', () => {
+            if ($('Legend')) renderLegend(document, $('Legend'));
+            updateBatchLine();
+            updateListLabel();
+            renderSuggestHeader();
+            state.lastKey = null;
+            state.details = new Map();
+            refresh();
+        });
         $('Filter').addEventListener('change', () => { stopFollowing(); state.offset = 0; loadResults().catch(e => showError(e.message)); });
         $('Previous').addEventListener('click', () => { stopFollowing(); state.offset = Math.max(0, state.offset - PAGE_SIZE); loadResults().catch(e => showError(e.message)); });
         $('Next').addEventListener('click', () => { stopFollowing(); state.offset += PAGE_SIZE; loadResults().catch(e => showError(e.message)); });

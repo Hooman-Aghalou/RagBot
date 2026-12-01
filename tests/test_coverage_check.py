@@ -578,7 +578,7 @@ def test_disabled_flag_returns_404_and_hides_link(api, monkeypatch):
 
 
 @pytest.mark.parametrize("path,menu", [("/app", ".sidebar__nav"), ("/analytics", ".sidebar__nav"),
-                                       ("/knowledge-base/", ".web-header-controls--kb"),
+                                       ("/knowledge-base/", ".sidebar__nav"),
                                        ("/knowledge-coverage", ".sidebar__nav")])
 def test_knowledge_coverage_is_the_last_menu_link(api, path, menu):
     api.db.users[1]["role"] = "admin"
@@ -1367,13 +1367,12 @@ def test_export_uses_pages_of_500_without_per_row_reads(api, monkeypatch):
 from tests.test_coverage_store import store as contract_store  # noqa: E402,F401
 
 
-def test_http_check_processing_export_and_delete_with_contract_store(api, contract_store, monkeypatch):
+def test_http_check_processing_export_and_delete_with_contract_store(api, contract_store):
     store = contract_store
     api.db.users[1]["role"] = "admin"
     runtime = asyncio.run(coverage_api.start(main.app, api.runtime.settings, store=store))
     queued = []
     runtime.jobs.enqueue = queued.append
-    monkeypatch.setattr(main.app.state, "coverage_check", runtime)
     with TestClient(main.app, raise_server_exceptions=False) as client:
         login(client, "alice")
         response = client.post("/api/knowledge-coverage/checks", json=start_payload(), headers=csrf(client))

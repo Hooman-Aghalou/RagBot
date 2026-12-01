@@ -227,6 +227,15 @@ const API = {
     return await this.readJSON(res);
   },
 
+  async renameSession(sessionId, title) {
+    const res = await this.request(`/api/sessions/${sessionId}/title`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title })
+    });
+    return this.readJSON(res);
+  },
+
   // ── Feedback: like/dislike ──
 async submitFeedback(queryId, isHelpful) {
     const res = await this.request(`/api/queries/${queryId}/feedback`, {

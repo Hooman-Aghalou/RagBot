@@ -1,0 +1,12 @@
+{% set logo = versioned_asset(request, 'brand/negahorbit.svg') %}
+<button class="rail-expand" type="button" data-expand-rail aria-controls="{{ rail_id }}" aria-expanded="false" aria-label="Expand workspace navigation" data-i18n-label="workspace_expand" data-i18n-title="workspace_expand">
+    <img src="{{ logo }}" width="34" height="34" alt="">
+</button>
+<img class="rail-logo" src="{{ logo }}" width="34" height="34" alt="">
+<div class="rail-wordmark">
+    <strong dir="ltr">NegahOrbit</strong>
+    <small dir="auto" data-i18n="chat_staff_workspace">Staff workspace</small>
+</div>
+<button class="rail-collapse" type="button" data-collapse-rail aria-controls="{{ rail_id }}" aria-expanded="true" aria-label="Collapse workspace navigation" data-i18n-label="workspace_collapse" data-i18n-title="workspace_collapse">
+    <svg aria-hidden="true"><use href="{{ versioned_asset(request, 'icons.svg') }}#collapse"></use></svg>
+</button>

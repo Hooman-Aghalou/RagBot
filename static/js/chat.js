@@ -25,6 +25,15 @@ const Chat = {
     this.lockNotice = document.getElementById("lockNotice");
     this._updateLockState();
     this.showWelcome();
+    this.textarea.addEventListener('input', () => this.setActivity(this.textarea.value.trim() ? 'drafting' : 'ready'));
+    document.querySelector('.chat-main').addEventListener('click', event => {
+      const greeting = event.target.closest('[data-hibot-greet]');
+      if (!greeting) return;
+      greeting.classList.remove('hibot-greeting');
+      // Restart the finite animation when greeted again.
+      void greeting.offsetWidth;
+      greeting.classList.add('hibot-greeting');
+    });
 
     this.textarea.addEventListener("keydown", event => {
       if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
@@ -48,12 +57,34 @@ const Chat = {
     return `<svg class="chat-icon" aria-hidden="true" focusable="false"><use href="${document.body.dataset.iconsUrl || ''}#${name}"></use></svg>`;
   },
 
+  setActivity(activity) {
+    document.body.dataset.hibotActivity = activity;
+    const label = document.querySelector('.hibot-intro small');
+    if (label) {
+      label.dataset.i18n = `hibot_${activity}`;
+      label.textContent = I18N.t(label.dataset.i18n);
+    }
+  },
+
   showWelcome() {
     const template = document.getElementById("chat-welcome-template");
     if (!template || !this.messagesContainer) return;
     const welcome = template.content.cloneNode(true);
     I18N.applyLanguage(welcome);
+    for (const button of welcome.querySelectorAll('[data-chat-starter]')) {
+      button.addEventListener('click', () => {
+        if (this.isSending || Sessions.loadingMessages) return;
+        const prompt = I18N.t(button.dataset.chatStarter);
+        const existing = this.textarea.value.trim();
+        this.textarea.value = existing ? `${existing}\n${prompt}` : prompt;
+        this.textarea.dispatchEvent(new Event('input'));
+        if (this.isLocked) document.getElementById('source-select').click();
+        else this.textarea.focus();
+      });
+    }
     this.messagesContainer.replaceChildren(welcome);
+    this.hasMessages = false;
+    this.setActivity(this.textarea.value.trim() ? 'drafting' : 'ready');
   },
 
   scrollToBottom() {
@@ -101,6 +132,11 @@ const Chat = {
     if (!count) return;
     const number = new Intl.NumberFormat(I18N.lang).format(this.selectedDocs.length);
     count.textContent = I18N.t('chat_selected_count', {count: number});
+    document.getElementById('header-source-count').textContent = number;
+    const composerCount = document.getElementById('composer-source-count');
+    delete composerCount.dataset.i18n;
+    composerCount.textContent = this.selectedDocs.length
+      ? I18N.t(this.selectedDocs.length === 1 ? 'source_selected' : 'sources_selected', {count: number}) : I18N.t('choose_sources');
     const scope = document.getElementById("composer-scope");
     const names = document.getElementById("selected-document-names");
     scope.hidden = !this.selectedDocs.length;
@@ -425,7 +461,7 @@ const Chat = {
     const sender = isUser ? 'chat_you' : 'chat_assistant';
 
     msg.innerHTML = `
-      ${isUser ? '' : `<div class="message__avatar"><img src="${document.body.dataset.bankLogo}" alt="" width="32" height="32"></div>`}
+      ${isUser ? '' : `<div class="message__avatar"><img src="${document.body.dataset.hibotAvatar}" alt="" width="32" height="32"></div>`}
       <div class="message__body">
         <div class="message__heading">
           <span class="message__sender" dir="auto" data-i18n="${sender}"></span>
@@ -510,8 +546,10 @@ const Chat = {
 
   addUserMessage(text, timeStr = null) {
     const msg = this._buildMessage("user", text, timeStr);
-    this.messagesContainer.querySelector?.('.chat-welcome')?.remove();
+    for (const selector of ['.chat-welcome', '.chat-starters']) this.messagesContainer.querySelector?.(selector)?.remove();
     this.messagesContainer.appendChild(msg);
+    this.hasMessages = true;
+    Sessions.updateThreadHeading();
     this.scrollToBottom();
   },
 
@@ -521,13 +559,14 @@ const Chat = {
     const msg = this._buildMessage("assistant", text, timeStr, queryId,
                                    isHelpful, metaData, satisfactionNeeded,
                                    relatedQuestions);
-    this.messagesContainer.querySelector?.('.chat-welcome')?.remove();
+    for (const selector of ['.chat-welcome', '.chat-starters']) this.messagesContainer.querySelector?.(selector)?.remove();
     this.messagesContainer.appendChild(msg);
     this.scrollToBottom();
   },
 
   loadMessages(messages) {
     this.messagesContainer.replaceChildren();
+    this.hasMessages = messages.length > 0;
     if (!messages.length) this.showWelcome();
     messages.forEach(m => {
       const timeStr = m.created_at
@@ -551,6 +590,7 @@ const Chat = {
   },
 
   showLoading() {
+    this.hasMessages = false;
     if (this.transcript) this.pendingStatus('chat_loading_messages');
   },
 
@@ -642,6 +682,7 @@ const Chat = {
 
       this.addUserMessage(text);
       this.textarea.value = "";
+      this.setActivity('thinking');
       indicator = this.pendingStatus('chat_thinking');
       indicator.id = 'typing';
       this.scrollToBottom();
@@ -676,10 +717,14 @@ const Chat = {
         this.addAIMessage(res.answer, null, res.query_id, null, {},
           res.feedback_needed === true, res.related_questions || []);
       }
+      this.setActivity('reply');
       Sessions.load();
     } catch (err) {
       reply?.remove();
-      if (sessionId === undefined || isCurrent()) this.showError(err);
+      if (sessionId === undefined || isCurrent()) {
+        this.setActivity('ready');
+        this.showError(err);
+      }
     } finally {
       indicator?.remove();
       if (this.activeStream === controller) this.activeStream = null;

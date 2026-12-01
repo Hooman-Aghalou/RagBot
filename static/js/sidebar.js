@@ -198,7 +198,7 @@ const Sessions = {
         const list = document.querySelector('.sidebar__chat-list');
         if (!list) return;
         const focused = document.activeElement?.closest('.sidebar__chat-item');
-        const focusedMenu = document.activeElement?.classList.contains('sidebar__chat-item__menu-btn');
+        const focusedControl = document.activeElement?.className;
         this.closeMenu();
         list.replaceChildren();
         list.setAttribute('aria-busy', 'false');
@@ -227,13 +227,22 @@ const Sessions = {
             open.innerHTML = `<span class="sidebar__chat-item__icon">${Chat.icon(session.is_pinned ? 'pin' : 'chat')}</span>`;
             const label = document.createElement('bdi');
             label.className = 'sidebar__chat-item__title';
-            this.setTitle(label, session.title);
+            this.setTitle(label, session);
             open.appendChild(label);
             open.addEventListener('click', () => {
                 window.dispatchEvent(new Event('conversationselected'));
                 this.select(id);
             });
             row.appendChild(open);
+
+            const rename = document.createElement('button');
+            rename.type = 'button';
+            rename.className = 'sidebar__chat-item__rename-btn';
+            rename.innerHTML = Chat.icon('edit');
+            rename.setAttribute('aria-haspopup', 'dialog');
+            Chat.labelButton(rename, 'session_rename');
+            rename.addEventListener('click', () => this.openRename(session));
+            row.appendChild(rename);
 
             const trigger = document.createElement('button');
             trigger.className = 'sidebar__chat-item__menu-btn';
@@ -275,27 +284,30 @@ const Sessions = {
 
         if (focused && document.activeElement === document.body) {
             const currentRow = list.querySelector(`[data-id="${focused.dataset.id}"]`);
-            const control = currentRow?.querySelector(focusedMenu ? '.sidebar__chat-item__menu-btn' : '.sidebar__chat-item__content');
+            const control = currentRow?.getElementsByClassName(focusedControl)[0];
             (control || document.querySelector('.btn-new-chat'))?.focus({preventScroll: true});
         }
     },
 
-    setTitle(element, title) {
-        if (title && title !== 'New Chat') {
+    setTitle(element, session) {
+        const title = session?.title;
+        const custom = session?.meta_data?.title_is_custom;
+        if (title && (title !== 'New Chat' || custom)) {
             delete element.dataset.i18n;
             element.textContent = title;
         } else {
             element.dataset.i18n = 'chat_new_title';
             element.textContent = I18N.t('chat_new_title');
         }
-        element.title = title && title !== 'New Chat' ? title : '';
+        element.title = element.dataset.i18n ? '' : title;
     },
 
     updateThreadHeading() {
         const title = document.getElementById('thread-title');
         if (!title) return;
         const session = this.rawSessions.find(row => Number(row.id) === this.currentSessionId);
-        this.setTitle(title, session?.title);
+        this.setTitle(title, session);
+        title.closest('.thread-head').hidden = !Chat.hasMessages && !session?.meta_data?.title_is_custom;
         const meta = document.getElementById('thread-meta');
         const date = new Date(session?.last_activity_at);
         meta.hidden = Number.isNaN(date.getTime());
@@ -396,6 +408,67 @@ const Sessions = {
         return true;
     },
 
+    openRename(session) {
+        this.closeMenu();
+        const dialog = document.getElementById('rename-session');
+        const name = dialog.querySelector('input');
+        this.renameId = Number(session.id);
+        name.value = session.title === 'New Chat' && !session.meta_data?.title_is_custom
+            ? I18N.t('chat_new_title') : session.title || '';
+        name.setCustomValidity('');
+        document.getElementById('rename-error').hidden = true;
+        dialog.showModal();
+        name.select();
+    },
+
+    bindRename() {
+        const dialog = document.getElementById('rename-session');
+        const form = dialog.querySelector('form');
+        const input = form.querySelector('input');
+        const submit = form.querySelector('[type="submit"]');
+        const cancel = form.querySelector('[data-cancel-rename]');
+        const error = document.getElementById('rename-error');
+        input.addEventListener('input', () => input.setCustomValidity(''));
+        cancel.addEventListener('click', () => dialog.close());
+        dialog.addEventListener('cancel', event => {
+            if (submit.disabled) event.preventDefault();
+        });
+        dialog.addEventListener('close', () => {
+            document.querySelector(`[data-id="${this.renameId}"] .sidebar__chat-item__rename-btn`)?.focus();
+        });
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            const title = input.value.trim();
+            if (!title) {
+                input.setCustomValidity(I18N.t('session_name_required'));
+                input.reportValidity();
+                return;
+            }
+            error.hidden = true;
+            input.readOnly = submit.disabled = cancel.disabled = true;
+            try {
+                const {id, title: savedTitle} = await API.renameSession(this.renameId, title);
+                // A list request started before the rename may still contain the old title.
+                this.loadRequest++;
+                const session = this.rawSessions.find(row => Number(row.id) === Number(id));
+                if (session) {
+                    session.title = savedTitle;
+                    session.meta_data = {...session.meta_data, title_is_custom: true};
+                }
+                this.applyFilterAndRender();
+                this.updateThreadHeading();
+                dialog.close();
+                this.load();
+            } catch (err) {
+                error.textContent = I18N.t(err.localeKey || 'chat_error_generic');
+                error.hidden = false;
+                input.focus();
+            } finally {
+                input.readOnly = submit.disabled = cancel.disabled = false;
+            }
+        });
+    },
+
     async deleteSession(event, sessionId) {
         event.stopPropagation();
         if (!confirm(I18N.t('session_delete_confirm'))) return;
@@ -444,6 +517,7 @@ const Sessions = {
     },
 
     init() {
+        this.bindRename();
         document.getElementById('session-filter').addEventListener('change', event => {
             this.currentFilter = event.target.value;
             this.applyFilterAndRender();

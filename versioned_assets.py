@@ -26,6 +26,8 @@ VERSIONED_ASSETS = frozenset({
     "js/kb_manager.js",
     "css/knowledge_coverage.css", "js/knowledge_coverage.js",
     "css/admin_users.css", "js/admin_users.js",
+    "brand/negahorbit.svg", "brand/hibot.webp", "brand/hibot-avatar.webp",
+    "brand/orbit.svg", "brand/circuit.svg", "brand/engraving.svg",
 })
 _DIGEST = re.compile(r"[0-9a-f]{64}\Z")
 

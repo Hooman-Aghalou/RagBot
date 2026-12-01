@@ -1,18 +1,42 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Account access – Negah Bank AI</title>
-  <link rel="stylesheet" href="{{ versioned_asset(request, 'css/base.css') }}" integrity="{{ asset_integrity('css/base.css') }}" crossorigin="anonymous">
-  <link rel="stylesheet" href="{{ versioned_asset(request, 'css/web_controls.css') }}" integrity="{{ asset_integrity('css/web_controls.css') }}" crossorigin="anonymous">
-  <script src="{{ versioned_asset(request, 'js/web_auth.js') }}" integrity="{{ asset_integrity('js/web_auth.js') }}" crossorigin="anonymous"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="access_title">Access denied</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='vendor/google-fonts/fonts.css') }}" integrity="{{ vendor_integrity('vendor/google-fonts/fonts.css') }}" crossorigin="anonymous">
+    <link rel="stylesheet" href="{{ url_for('static', path='vendor/vazirmatn/33.003/vazirmatn.css') }}" integrity="{{ vendor_integrity('vendor/vazirmatn/33.003/vazirmatn.css') }}" crossorigin="anonymous">
+    <link rel="stylesheet" href="{{ versioned_asset(request, 'css/workspace.css') }}" integrity="{{ asset_integrity('css/workspace.css') }}" crossorigin="anonymous">
+    <link rel="stylesheet" href="{{ versioned_asset(request, 'css/login.css') }}" integrity="{{ asset_integrity('css/login.css') }}" crossorigin="anonymous">
+    <script src="{{ versioned_asset(request, 'js/web_auth.js') }}" integrity="{{ asset_integrity('js/web_auth.js') }}" crossorigin="anonymous"></script>
 </head>
-<body style="max-width:40rem;margin:10vh auto;padding:1rem;background:var(--color-bg-base);color:var(--text-primary)">
-  <div class="web-header-controls" style="justify-content:flex-start">
-    {% set logout_label = "Log out" %}{% include "_logout_button.html" %}
-  </div>
-  <h1>No product access / دسترسی مجاز نیست</h1>
-  <p>Your current role has no assigned product permissions. Contact an administrator.</p>
+<body class="workspace-body login-page">
+    <div class="entry-layout">
+        <header class="entry-header">
+            {% include "_entry_brand.html" %}
+            <div class="entry-controls">{% include "_workspace_preferences.html" %}</div>
+        </header>
+        <main class="login-card-wrapper access-card-wrapper">
+            <div class="entry-intro" style="--page-engraving: url('{{ versioned_asset(request, 'brand/engraving.svg') }}')">
+                <h1 class="workspace-heading" dir="auto" data-i18n="access_title">Access denied</h1>
+                {% if denied_page %}
+                <p dir="auto" data-i18n="access_role">Your current role does not allow you to open this page.</p>
+                {% else %}
+                <p dir="auto" data-i18n="access_no_product">Your account has no assigned workspace permissions.</p>
+                {% endif %}
+                <p dir="auto" data-i18n="access_help">Contact a workspace administrator to request access.</p>
+            </div>
+            <div class="entry-actions">
+                {% if return_path and return_path != '/access-denied' %}
+                <a class="workspace-primary" href="{{ return_path }}" data-i18n="access_back">Return to workspace</a>
+                {% endif %}
+                {% set logout_label = 'Log out' %}
+                {% set logout_localized = true %}
+                {% include "_logout_button.html" %}
+            </div>
+        </main>
+    </div>
+    <script src="{{ versioned_asset(request, 'js/i18n.js') }}" integrity="{{ asset_integrity('js/i18n.js') }}" crossorigin="anonymous"></script>
+    <script src="{{ versioned_asset(request, 'js/workspace.js') }}" integrity="{{ asset_integrity('js/workspace.js') }}" crossorigin="anonymous"></script>
 </body>
 </html>

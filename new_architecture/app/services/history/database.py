@@ -458,8 +458,20 @@ class DatabaseManager:
         self._execute("""
         UPDATE chat_sessions
         SET    title = %s, updated_at = %s
-        WHERE  id = %s;
+        WHERE  id = %s AND status != 'deleted'
+          AND  (title IS NULL OR title = 'New Chat')
+          AND  (meta_data::jsonb ->> 'title_is_custom') IS DISTINCT FROM 'true';
         """, (title, datetime.utcnow(), session_id))
+
+    def rename_session(self, session_id: int, user_id: int, title: str) -> dict | None:
+        return self._execute("""
+        UPDATE chat_sessions
+        SET    title = %s, updated_at = %s,
+               meta_data = (COALESCE(meta_data::jsonb, '{}'::jsonb)
+                            || '{"title_is_custom": true}'::jsonb)::json
+        WHERE  id = %s AND user_id = %s AND status != 'deleted'
+        RETURNING id, title;
+        """, (title, datetime.utcnow(), session_id, user_id), fetch="one")
 
     def update_session_activity(self, session_id: int) -> None:
         now = datetime.utcnow()
