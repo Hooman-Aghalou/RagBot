@@ -18,9 +18,11 @@
 @media(max-width:830px){.split{grid-template-columns:1fr;gap:0}.workspace-content{width:calc(100% - 32px)}}
 @media(max-width:500px){.stats{gap:6px}.stat{padding:12px 8px}.stat strong{font-size:26px}.demo-note{font-size:10px}.tools-row>.field{flex:1 1 150px}.side{padding-top:15px}.brand{margin-bottom:14px}.workspace-nav{margin-bottom:12px}.side h2{margin-top:18px}}
 </style>
-</head>
+<style>
+.review-tools,.thread-actions{display:flex;flex-wrap:wrap;align-items:center;gap:5px}.review-tools{margin-top:14px}.review-tools button{padding:6px;border-color:transparent}.review-tools button:hover,.review-tools [aria-pressed=true],.review-tools [data-saved=true]{color:var(--gold);background:#30372c}.review-tools svg{width:16px;height:16px}.related{margin-top:10px;font-size:12px;color:var(--muted);white-space:normal}.related details{margin:8px}.related summary,summary{cursor:pointer}.comment-editor textarea{margin:8px 0;background:var(--bg);border:1px solid var(--line);border-radius:7px}.threadhead>div{min-width:0}.threadhead strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.thread-actions{margin-left:auto;flex-shrink:0}.thread-actions button,.composer-demo{font-size:11px;padding:5px 8px}.threadhead .face{flex-shrink:0}.bubble:not(.user){border:1px solid var(--line)}#dashboardDetails{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}#dashboardDetails .paper{margin:0}.wide{grid-column:1/-1}.measure{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:10px;margin:12px 0;font-size:13px;color:var(--muted)}meter{width:100%;accent-color:var(--green)}.heat{display:grid;grid-template-columns:32px repeat(24,1fr);gap:2px;margin:15px 0;font:10px var(--mono)}.heat span{min-height:15px}.chart.compact{height:76px;margin-bottom:8px}.threadhead{flex-wrap:wrap}.threadhead>div:nth-child(2){flex:1}.history-filter{width:100%;margin:5px 0}.stats{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}.composer-demo{margin-left:6px}.demo-actions{display:flex;flex-wrap:wrap;gap:5px}.bubble{max-width:min(90%,720px)}@media(max-width:650px){#dashboardDetails{grid-template-columns:1fr}.thread-actions{width:100%;margin-left:50px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.heat{gap:1px}}
+</style><style>.tools{justify-content:flex-start;gap:6px}.tools .send{margin-left:auto}.citation{display:inline-block;color:var(--gold);font:11px/1.5 var(--mono);background:#252820;border-radius:6px;padding:5px 8px;margin-top:10px}.review-tools{border-top:1px solid var(--line);padding-top:6px}.bubble .by{font-size:12px}.panel select{max-width:100%}</style></head>
 <body data-state="idle">
-<svg class="symbols" xmlns="http://www.w3.org/2000/svg"><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v17h18M7 16v-4m5 4V6m5 10V9"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg"><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v17h18M7 16v-4m5 4V6m5 10V9"/></symbol><symbol id="i-like" viewBox="0 0 24 24"><path d="M7 10h-4v11h4zM9 20h9l3-10h-7l1-5q-1-4-3 0l-3 6z"/></symbol><symbol id="i-dislike" viewBox="0 0 24 24"><path d="M7 14h-4V3h4zM9 4h9l3 10h-7l1 5q-1 4-3 0l-3-6z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 8h12v13H8zM5 16H3V3h13v2"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4z"/></symbol>
 <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
@@ -59,7 +61,7 @@
 <div>NegahOrbit<small>AI Banking Orbit</small></div></div>
 <nav class="workspace-nav" aria-label="Workspace pages"></nav>
 <button class="new" id="newChat"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg> New conversation</button>
-<h2>Recent conversations</h2><nav class="history" id="history" aria-label="Recent conversations"></nav>
+<h2>Recent conversations</h2><select id="historyFilter" class="window history-filter" aria-label="Filter conversation history"><option>All conversations</option><option>Today</option><option>Yesterday</option><option>Last 7 days</option><option>Pinned</option></select><nav class="history" id="history" aria-label="Recent conversations"></nav>
 <a class="sidefoot" href="#login"><svg class="ico" aria-hidden="true"><use href="#i-id"></use></svg><span>Switch demo profile<small id="roleLabel"></small></span></a>
 </aside><button class="shade" aria-label="Close workspace navigation"></button>
 <main tabindex="-1"><header class="bar"><div class="topname"><button class="menu" aria-label="Open workspace navigation" aria-controls="side" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-menu"></use></svg></button><span>Workspace</span><i>/</i><strong>Assistant</strong></div><button class="sourcebtn" data-docs><svg class="ico" aria-hidden="true"><use href="#i-book"></use></svg> Documents <span class="count"></span></button><span class="demo-note" hidden>Local preview · Sample data</span></header>
@@ -67,10 +69,10 @@
 <section id="welcome"><div class="stage"><div class="intro"><div class="tag"><i class="dot"></i><span class="activity" role="status">Ready to chat</span></div><h1>Meet <em>HiBot.</em></h1><p>Your guide to bank policies, procedures, and product documents.</p></div>
 <button class="scene" aria-label="Greet HiBot"><span class="ring"></span><span class="ring second"></span><span class="actor"></span></button></div>
 <div class="group"><h2>Start a conversation</h2><div class="cards" id="cards"></div></div></section>
-<section id="thread" hidden><div class="threadhead avatarrow"><button class="face" aria-label="Greet HiBot"></button><div><strong>HiBot</strong><span class="status activity" role="status">Ready to chat</span></div></div><div id="messages" role="log" aria-label="Conversation"></div></section>
+<section id="thread" hidden><div class="threadhead avatarrow"><button class="face" aria-label="Greet HiBot"></button><div><strong id="threadTitle">HiBot</strong><span class="status activity" role="status">Ready to chat</span></div><div class="thread-actions"><button id="pin" class="quiet">Pin</button><button id="transcript" class="quiet">Download</button><button id="deleteChat" class="quiet">Delete</button></div></div><div id="messages" role="log" aria-label="Conversation"></div></section>
 </div></div>
-<form class="compose"><div class="box"><textarea aria-label="Message to HiBot" placeholder="Ask HiBot a question…" rows="2" dir="auto"></textarea><div class="tools"><button class="chip" type="button" data-docs><svg class="ico" aria-hidden="true"><use href="#i-layers"></use></svg><span id="scope"></span></button><button class="send" aria-label="Send message" disabled><svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></button></div></div>
-<div class="foot"><span>Local preview · Sample documents and replies</span><span><kbd>↵</kbd> Enter to send</span></div></form><div class="workspace-page" id="pages" hidden>
+<form class="compose"><div class="box"><textarea aria-label="Message to HiBot" placeholder="Ask HiBot a question…" rows="2" dir="auto"></textarea><div class="tools"><button class="chip" type="button" data-docs><svg class="ico" aria-hidden="true"><use href="#i-layers"></use></svg><span id="scope"></span></button><button class="quiet composer-demo" type="button" id="batchTool">Batch</button><button class="quiet composer-demo" type="button" id="mic">Demo dictation</button><button class="send" aria-label="Send message" disabled><svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></button></div></div>
+<div class="demo-actions" id="voice" hidden><span class="mini">Listening to sample audio…</span><button type="button" class="quiet" id="stopVoice">Stop</button><button type="button" class="quiet" id="cancelVoice">Cancel</button></div><div class="foot"><span>Local preview · Sample documents and replies</span><span><kbd>↵</kbd> Enter to send</span></div></form><div class="workspace-page" id="pages" hidden>
 <div class="workspace-content">
 <section id="knowledge" hidden>
 <header class="page-head"><h1>Knowledge library</h1><p>Review the questions and answers behind HiBot’s guidance.</p></header>
@@ -79,30 +81,31 @@
 </section>
 <section id="analytics" hidden>
 <header class="page-head"><h1>Reporting overview</h1><p>Explore demand and response feedback across the sample workspace.</p></header>
-<div class="tools-row"><label class="field">Reporting window<select id="window"><option value="30">Last 30 days</option><option value="14">Last 14 days</option><option value="7">Last 7 days</option></select></label><button class="quiet" id="export">Download daily counts</button></div>
+<div class="tools-row"><label class="field">Reporting window<select id="window"><option value="30">Last 30 days</option><option value="14">Last 14 days</option><option value="7">Last 7 days</option></select></label><button class="quiet" id="export">Download CSV</button><button class="quiet" id="snapshot">Export snapshot</button></div>
 <div class="stats" id="metrics"></div>
 <div class="paper"><h2>Queries per day</h2><div class="chart" id="chart" role="img" aria-label="Daily query volume. Exact values in daily counts below."></div><div class="axis"><span id="firstDay"></span><span>30 November</span></div></div>
-<details class="paper"><summary>Read daily counts</summary><div class="tablewrap" id="counts"></div></details>
+<div id="dashboardDetails"></div><details class="paper"><summary>Read daily counts</summary><div class="tablewrap" id="counts"></div></details>
 </section>
 <section id="coverage" hidden>
 <header class="page-head"><h1>Knowledge coverage</h1><p>Check a sample question set and inspect the gaps in its answers.</p></header>
 <div class="paper"><h2>New check</h2><div class="tools-row"><label class="field">Question set<select id="questionSet"><option>Branch onboarding</option><option>Payment support</option></select></label><button class="act" id="startRun">Run sample check</button></div></div>
 <div class="paper"><h2>Checks</h2><div id="runs"></div></div>
-<div class="paper"><div class="panehead"><h2 id="runTitle">Results</h2><span id="progress" class="meta" role="status"></span></div><div class="tools-row"><label class="field">Show<select id="resultFilter"><option>All results</option><option>Answered</option><option>Not answered</option></select></label></div><div id="results"></div></div>
+<div class="paper"><div class="panehead"><h2 id="runTitle">Results</h2><span id="progress" class="meta" role="status"></span></div><div class="tools-row"><label class="field">Show<select id="resultFilter"><option>All results</option><option>Answered</option><option>Not answered</option></select></label><button class="quiet" id="runExport">Download CSV</button><button class="quiet" id="pauseRun" hidden>Stop check</button></div><div id="results"></div></div>
 </section>
 <section id="users" hidden>
 <header class="page-head"><h1>Workspace users</h1><p>Assign roles to sample staff accounts.</p></header>
 <div class="split"><div class="paper"><h2>Staff directory</h2><div id="directory"></div></div>
-<form id="userForm" class="paper"><h2>Add a demo user</h2><div class="fields"><label class="field">Display name<input name="displayName" required maxlength="60" placeholder="e.g. Sam Rivera"></label><label class="field">Username<input name="handle" required maxlength="40" pattern="[a-zA-Z0-9._-]+" title="Use letters, numbers, dots, underscores or hyphens" placeholder="sam.rivera"></label><label class="field">Role<select name="role"></select></label></div><button class="act">Add user</button><p id="userStatus" class="page-status" role="status"></p></form></div>
+<form id="userForm" class="paper"><h2>Add a demo user</h2><div class="fields"><label class="field">Display name<input name="displayName" required maxlength="60" placeholder="e.g. Sam Rivera"></label><label class="field">Username<input name="handle" required maxlength="40" pattern="[a-zA-Z0-9._-]+" title="Use letters, numbers, dots, underscores or hyphens" placeholder="sam.rivera"></label><label class="field">Email<input type="email" name="email" placeholder="sam@example.test"></label><label class="field">Role<select name="role"></select></label></div><button class="act">Add user</button><p id="userStatus" class="page-status" role="status"></p></form></div>
 </section>
 <section id="login" hidden>
 <header class="page-head"><h1>Welcome to NegahOrbit.</h1><p>Choose a demo profile to enter the bank knowledge workspace.</p></header>
-<form class="paper session-card" id="loginForm"><h2>Sign in to the preview</h2><div class="fields"><label class="field">Demo profile<select id="profile"><option value="admin">Administrator</option><option value="user">Staff member</option></select></label></div><button class="act">Enter workspace</button></form>
+<form class="paper session-card" id="loginForm"><h2>Sign in to the preview</h2><div class="fields"><label class="field">Employee ID<input id="demoId" value="orbit.admin" readonly></label><label class="field">Demo password<input type="password" value="orbit-preview" readonly></label><label><input type="checkbox" id="showPass"> Show demo password</label><label class="field">Demo profile<select id="profile"><option value="admin">Administrator</option><option value="user">Staff member</option></select></label></div><button class="act">Enter workspace</button></form>
 </section>
-<section id="denied" hidden><header class="page-head"><h1>Access denied</h1><p id="deniedReason"></p></header><div class="entry-actions"><a class="act" href="#chat">Return to assistant</a><a class="quiet" href="#login">Switch demo profile</a></div></section>
+<section id="denied" hidden><header class="page-head"><h1>Access denied</h1><p id="deniedReason"></p><p>Contact a workspace administrator to request access.</p></header><div class="entry-actions"><a class="act" href="#chat">Return to assistant</a><a class="quiet" href="#login">Switch demo profile</a></div></section>
 </div></div>
 </main></div>
-<dialog class="panel" aria-labelledby="docsTitle"><div class="panehead"><h2 id="docsTitle">Documents</h2><button class="close" aria-label="Close documents">×</button></div><p>Select the sample documents HiBot can use.</p><div id="sources"></div></dialog>
+<dialog class="panel" aria-labelledby="docsTitle"><div class="panehead"><h2 id="docsTitle">Documents</h2><button class="close" aria-label="Close documents">×</button></div><p>Select the sample documents HiBot can use.</p><label class="field">Search documents<input id="findDoc" type="search" placeholder="Search by title"></label><label class="field">Category<select id="docCategory"><option>All categories</option><option>Branch operations</option><option>Payments</option></select></label><h3>Available documents</h3><div id="sources"></div></dialog>
+<dialog class="panel" id="batch" aria-labelledby="batchTitle"><div class="panehead"><h2 id="batchTitle">Batch processing</h2><button class="quiet" id="closeBatch">Close</button></div><p>Sample file · branch-questions.csv</p><h3>Selected documents</h3><p id="batchDocs"></p><progress hidden id="batchProgress" max="3" aria-label="Questions processed"></progress><p id="batchStatus" role="status"></p><button class="act" id="batchRun">Process sample file</button> <button class="quiet" hidden id="batchDownload">Download results</button></dialog>
 <dialog class="panel editor" id="editor" aria-labelledby="editTitle"><form id="editForm"><h2 id="editTitle">Edit chunk</h2><div class="fields">
 <label class="field">Question<input id="chunkQuestion" required maxlength="220"></label>
 <label class="field">Answer<textarea id="chunkAnswer" rows="5" required maxlength="2000"></textarea></label></div>
@@ -132,25 +135,97 @@ function refresh(){
   input.placeholder = selected.size ? 'Ask HiBot a question…' : 'Select a document to ask HiBot…';
 }
 function closeHistory(){ $('#side').classList.remove('open'); $('.shade').classList.remove('open'); $('.menu').setAttribute('aria-expanded','false'); }
+function feedbackFor(message, body) {
+  const meta = message[2] ||= {};
+  const tools = element('div',undefined,'review-tools');
+  const notice = element('small','','meta');
+  notice.setAttribute('role','status');
+  const compose = element('div',undefined,'comment-editor');
+  compose.hidden = true;
+  const field = element('textarea');
+  field.rows=2; field.dir='auto'; field.maxLength=2000;
+  field.setAttribute('aria-label','Comment on this answer');
+  field.placeholder='What should we keep or improve?';
+  const buttons = {};
+  function control(name, glyph, handler) {
+    const b = action(name,handler);
+    b.title=name; b.setAttribute('aria-label',name);
+    b.innerHTML=icon(glyph);
+    buttons[name]=b;tools.append(b);
+  }
+  function mark() {
+    for(const name of ['Like','Dislike']) buttons[name].setAttribute('aria-pressed',String(meta.vote===name));
+    buttons.Comment.dataset.saved=String(Boolean(meta.comment));
+    buttons.Comment.setAttribute('aria-expanded',String(!compose.hidden));
+  }
+  for(const [name,glyph] of [['Like','like'],['Dislike','dislike']]) {
+    control(name,glyph,()=>{meta.vote=meta.vote===name?null:name;mark();notice.textContent=meta.vote?'Feedback saved':'Feedback removed';});
+  }
+  control('Comment','chat',()=>{
+    compose.hidden=!compose.hidden; field.value=meta.comment||'';mark();
+    if(!compose.hidden)field.focus();
+  });
+  control('Copy','copy',async()=>{
+    try {
+      if(navigator.clipboard?.writeText) await navigator.clipboard.writeText(body.textContent);
+      else {
+        const tmp=element('textarea');tmp.value=body.textContent;document.body.append(tmp);tmp.select();
+        const copied=document.execCommand('copy');tmp.remove();buttons.Copy.focus();
+        if(!copied)throw new Error();
+      }
+      notice.textContent='Copied';
+    } catch {notice.textContent='Select the answer text to copy it.';}
+  });
+  compose.append(field,action('Save comment',()=>{
+    meta.comment=field.value.trim();compose.hidden=true;mark();notice.textContent=meta.comment?'Comment saved':'Comment removed';buttons.Comment.focus();
+  }));
+  mark(); tools.append(notice);
+  const extra=element('details',undefined,'related');
+  extra.append(element('summary','Related questions'));
+  for(const item of samples.slice(0,2)){
+    const q=element('details');q.append(element('summary',item.question),element('p',item.answer));extra.append(q);
+  }
+  const parts=[tools,compose,extra];
+  if(meta.ticketEligible) {
+    const ticket=action(meta.ticket?'Demo ticket received':'Submit demo ticket',()=>{meta.ticket=true;ticket.disabled=true;ticket.textContent='Demo ticket received';});
+    ticket.disabled=Boolean(meta.ticket);parts.push(ticket);
+  }
+  return parts;
+}
+
 function renderHistory(){
   const nav = $('#history'); nav.replaceChildren();
-  sessions.forEach(session => {
+  const filter=$('#historyFilter').value;
+  [...sessions].sort((a,b)=>Number(Boolean(b.pinned))-Number(Boolean(a.pinned))).filter(s=>filter==='All conversations'||filter==='Last 7 days'||(filter==='Pinned'?s.pinned:filter===(s.day||'Today'))).forEach(session => {
     const button = document.createElement('button'); button.innerHTML = icon('chat')+'<span></span>';
-    button.lastChild.textContent = session.title; button.setAttribute('aria-current',String(current===session));
+    button.lastChild.textContent = (session.pinned?"★ ":"")+session.title; button.setAttribute('aria-current',String(current===session));
     button.onclick = () => openChat(session); nav.append(button);
   });
+  if(!nav.childElementCount)nav.append(element("small","No conversations in this view.","mini"));
 }
 function renderMessages(){
+  $('#pin').textContent=current?.pinned?'Unpin':'Pin';
+  $('#threadTitle').textContent=current?.title||'HiBot';
   $('#messages').replaceChildren();
-  for(const [user,content] of current?.messages || []){
+  for(const message of current?.messages || []){
+    const [user,content]=message;
     const bubble = document.createElement('div'); bubble.className = 'bubble'+(user?' user':'');
     const label = document.createElement('span'); label.className = 'by'; label.textContent = user?'You':'HiBot';
     const body = document.createElement('div'); body.dir='auto'; body.textContent=content;
-    bubble.append(label,body); $('#messages').append(bubble);
+    if(!user){
+      const [answer,source]=content.split('\n\nSource · ');
+      body.textContent=answer;
+      if(source) {
+        const cite=element('span','Source · '+source,'citation');
+        body.append(document.createTextNode('\n'),cite);
+      }
+    }
+    bubble.append(label,body); if(!user)bubble.append(...feedbackFor(message,body)); $('#messages').append(bubble);
   }
   $('.scroll').scrollTop = $('.scroll').scrollHeight;
 }
 function openChat(session){
+  $('#voice').hidden=true;
   if(current) current.draft=input.value;
   current=session; input.value=current?.draft || '';
   pending=current?.timer; $('#welcome').hidden=Boolean(current); $('#thread').hidden=!current;
@@ -179,7 +254,7 @@ $('.compose').onsubmit=event=>{
   session.timer=setTimeout(()=>{
     const reply=match ? match.answer+'\n\nSource · '+match.doc.doc :
       'For this preview, I can walk you through '+docs.map(s=>s.title.toLowerCase()).join(', ')+'. Which topic would you like to explore?';
-    session.messages.push([false,reply]); session.timer=null;
+    session.messages.push([false,reply,{ticketEligible:!match}]); session.timer=null;
     if(current===session){pending=null; renderMessages(); state(input.value?'typing':'reply'); refresh();}
   },1350);
   pending=session.timer; refresh(); input.focus();
@@ -221,6 +296,8 @@ for (const [key, glyph] of Object.entries(destinations)) {
   $('.workspace-nav').append(link);
 }
 function route() {
+  $('#voice').hidden=true;
+  $('#batchTool').hidden=demoRole!=='admin';
   const requested = location.hash.slice(1) || 'chat';
   let page = Object.hasOwn(pageNames, requested) ? requested : 'chat';
   if (demoRole === 'user' && !['chat','login','denied'].includes(page)) page = 'denied';
@@ -230,10 +307,10 @@ function route() {
   $('.topname strong').textContent = pageNames[page];
   $('.topname>span').textContent = page === 'login' ? 'NegahOrbit' : 'Workspace';
   document.title = pageNames[page]+' · NegahOrbit';
-  for (const node of all('.scroll,.compose,.bar [data-docs],#newChat,#history,.side h2')) node.hidden = !chat;
+  for (const node of all('.scroll,.compose,.bar [data-docs],#newChat,#history,#historyFilter,.side h2')) node.hidden = !chat;
   $('#pages').hidden = chat;
   $('.demo-note').hidden = chat;
-  for (const section of all('#pages section')) section.hidden = section.id !== page;
+  for (const section of all('#pages .workspace-content > section')) section.hidden = section.id !== page;
   for (const link of all('.workspace-nav a')) {
     if (link.hash === '#'+page) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
@@ -287,7 +364,9 @@ function drawKnowledge() {
     if (!(latest.question+' '+latest.answer).toLowerCase().includes(term)) continue;
     const row = element('article',undefined,'entry');
     row.append(element('span','Version '+chunk.versions.length,'mini'),element('h3',latest.question),element('p',latest.answer));
-    row.append(action('Edit chunk',()=>editChunk(chunk)));
+    row.append(action('Edit chunk',()=>editChunk(chunk)),action('Delete chunk',()=>{
+      if(confirm('Delete this sample chunk?')){const chunks=chunksForDoc();chunks.splice(chunks.indexOf(chunk),1);drawKnowledge();}
+    }));
     if (chunk.versions.length > 1) {
       const versions = element('details',undefined,'entry');
       versions.append(element('summary','Version history'));
@@ -312,12 +391,85 @@ const daily = Array.from({length:30},(_,i)=>{
   return {day:i+1,queries,sessions:Math.round(queries*.52),positive:8+(i*3)%13,negative:1+i%3};
 });
 function reportRows() { return daily.slice(-Number($('#window').value)); }
+// Generate aggregate views from the same synthetic query records.
+function queryRecords(rows) {
+  return rows.flatMap(row=>Array.from({length:row.queries},(_,i)=>({
+    day:row.day, user:(row.day*3+(i%(13+row.day%17)))%83, hour:(7+((i*7+row.day)%13))%24,
+    depth:1+i%4, seconds:2+(row.day+i*3)%21,
+    state:i%41===40?'Failed':'Completed',
+    rating:i<row.positive?'Helpful':i<row.positive+row.negative?'Unhelpful':'Unrated'
+  })));
+}
+function dashboardDetails(rows,events) {
+  const root=$('#dashboardDetails');root.replaceChildren();
+  function bars(title,items) {
+    const box=element('section',undefined,'paper');
+    box.append(element('h2',title));
+    const max=Math.max(...items.map(x=>x[1]),1);
+    for(const [label,count] of items) {
+      const row=element('div',undefined,'measure');
+      const track=element('meter');track.max=max;track.value=count;track.setAttribute('aria-label',label);
+      row.append(element('span',label),track,element('b',count.toLocaleString()));box.append(row);
+    }
+    root.append(box);
+  }
+  const group=(keys,fn)=>keys.map(k=>[k,events.filter(e=>fn(e)===k).length]);
+  bars('Feedback outcomes',group(['Helpful','Unhelpful','Unrated'],e=>e.rating));
+  bars('Query states',group(['Completed','Failed'],e=>e.state));
+  const depths=[0,0,0,0];
+  for(const row of rows){
+    // Allocate each query to one of the day’s sample conversations.
+    const conversations=Array(row.sessions).fill(0);
+    for(let j=0;j<row.queries-row.sessions;j++)conversations[(j*j+7*j+row.day)%row.sessions]++;
+    for(let i=0;i<row.sessions;i++){
+      const turns=1+conversations[i];
+      depths[Math.min(4,turns)-1]++;
+    }
+  }
+  bars('Conversation depth',depths.map((n,i)=>[[ '1 turn','2 turns','3 turns','4+ turns'][i],n]));
+  const completed=events.filter(e=>e.state==='Completed');
+  bars('Completion duration',['Under 5 s','5–14 s','15 s or more'].map((label,i)=>[label,completed.filter(e=>(e.seconds<5?0:e.seconds<15?1:2)===i).length]));
+  const activity=element('section',undefined,'paper wide');activity.append(element('h2','Users who queried per day'));
+  const trend=element('div',undefined,'chart compact');
+  for(const r of rows){
+    const n=new Set(events.filter(e=>e.day===r.day).map(e=>e.user)).size;
+    const bar=element('i');bar.style.height=n+'%';bar.title=r.day+' Nov · '+n+' users';trend.append(bar);
+  }
+  activity.append(trend,element('small',rows[0].day+'–30 November 2026 · UTC','mini'));root.append(activity);
+  const names=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const weekday=e=>(e.day-1)%7;
+  const lastWeeks=queryRecords(daily.slice(-14));
+  const weekly=element('section',undefined,'paper wide');
+  weekly.append(element('h2','Weekday comparison'),element('p','Query volume in the latest two seven-day windows.'));
+  const table=element('table',undefined,'data-table');
+  for(const [label,period] of [['Week ending',null],['23 Nov',0],['30 Nov',1]]){
+    const tr=table.insertRow();tr.insertCell().textContent=label;
+    names.forEach((name,i)=>tr.insertCell().textContent=period===null?name:lastWeeks.filter(e=>weekday(e)===i&&(e.day>23?1:0)===period).length);
+  }
+  const wrap=element('div',undefined,'tablewrap');wrap.append(table);weekly.append(wrap);root.append(weekly);
+  const heat=element('section',undefined,'paper wide'); heat.append(element('h2','Activity by weekday and hour'),element('p','Hourly query counts · UTC'));
+  const grid=element('div',undefined,'heat');
+  grid.append(element('span',''));for(let h=0;h<24;h++)grid.append(element('small',h%4?'':String(h)));
+  names.forEach((day,i)=>{
+    grid.append(element('span',day));
+    for(let h=0;h<24;h++){
+      const n=events.filter(e=>weekday(e)===i&&e.hour===h).length;
+      const cell=element('span');cell.style.background='rgba(145,212,175,'+(n?Math.min(1,.22+n/40):.07)+')';
+      cell.title=day+' '+h+':00 · '+n+' queries';grid.append(cell);
+    }
+  });
+  const read=element('details');read.append(element('summary','Read hourly counts'));
+  for(let i=0;i<7;i++)read.append(element('p',names[i]+' · '+Array.from({length:24},(_,h)=>h+'h: '+events.filter(e=>weekday(e)===i&&e.hour===h).length).join(' · ')));
+  heat.append(grid,read);root.append(heat);
+}
+
 function drawAnalytics() {
   const rows = reportRows();
   const sum = field => rows.reduce((value,row)=>value+row[field],0);
-  const positive = Math.round(100*sum('positive')/(sum('positive')+sum('negative')));
+  const events=queryRecords(rows); dashboardDetails(rows,events);
+  const completed=events.filter(e=>e.state==='Completed');
   $('#metrics').replaceChildren();
-  for (const [label,value] of [['Queries',sum('queries')],['Conversations',sum('sessions')],['Positive feedback',positive+'%']]) {
+  for (const [label,value] of [['Queries',sum('queries')],['Users who queried',new Set(events.map(e=>e.user)).size],['Average completion',(completed.reduce((n,e)=>n+e.seconds,0)/completed.length).toFixed(1)+' s'],['Rated responses',sum('positive')+sum('negative')],['Indexed documents',samples.length]]) {
     const card = element('div',undefined,'paper stat');
     card.append(element('span',label),element('strong',value.toLocaleString()));
     $('#metrics').append(card);
@@ -339,6 +491,11 @@ function drawAnalytics() {
   $('#counts').replaceChildren(table);
 }
 $('#window').onchange = drawAnalytics;
+$('#snapshot').onclick=()=>{
+  const view=$('#analytics').cloneNode(true);view.hidden=false;view.querySelector('.tools-row').remove();
+  const styles=all('style').filter(style=>!style.textContent.includes('base64,')).map(style=>style.outerHTML).join('');
+  downloadDemo('analytics-snapshot.html','<!doctype html><meta charset="utf-8"><title>Sample reporting snapshot</title>'+styles+'<main class="workspace-content"><p>Local sample · '+$('#window').value+' days ending 30 November 2026</p>'+view.outerHTML+'</main>','text/html');
+};
 $('#export').onclick = ()=>{
   const csv = ['November day,Queries,Sessions,Positive,Negative',...reportRows().map(row=>Object.values(row).join(','))].join('\r\n');
   const link = element('a');
@@ -371,6 +528,8 @@ function drawRuns() {
     $('#runs').append(row);
   }
   $('#startRun').disabled = Boolean(activeRun);
+  $('#pauseRun').hidden=viewed!==activeRun;
+  $('#pauseRun').textContent=viewed.status==='Paused'?'Resume check':'Stop check';
   $('#runTitle').textContent = 'Results · Check '+viewed.number;
   $('#progress').textContent = viewed.done+' / '+viewed.rows.length+' checked';
   $('#results').replaceChildren();
@@ -397,6 +556,7 @@ $('#startRun').onclick = ()=>{
   $('#resultFilter').selectedIndex=0;
   drawRuns();
   const timer = setInterval(()=>{
+    if(run.status==='Paused')return;
     run.done++;
     if (run.done === run.rows.length) {clearInterval(timer);run.status='Complete';activeRun=null;}
     drawRuns();
@@ -414,7 +574,7 @@ function drawPeople() {
   $('#directory').replaceChildren();
   for (const person of people) {
     const row = element('article',undefined,'entry');
-    row.append(element('span',roleTitles[person.role],'meta'),element('h3',person.name),element('p','@'+person.handle));
+    row.append(element('span',roleTitles[person.role],'meta'),element('h3',person.name),element('p','@'+person.handle+' · '+(person.email||person.handle+'@example.test')));
     $('#directory').append(row);
   }
 }
@@ -428,7 +588,7 @@ $('#userForm').onsubmit = event=>{
     $('#userStatus').textContent='That username is already in the demo directory.';
     return;
   }
-  people.unshift({name, handle, role:form.elements.role.value});
+  people.unshift({name, handle, email:form.elements.email.value.trim(), role:form.elements.role.value});
   form.reset(); drawPeople();
   $('#userStatus').textContent=name+' added to the demo directory.';
 };
@@ -436,6 +596,58 @@ drawKnowledge();
 drawAnalytics();
 drawRuns();
 drawPeople();
+$('#showPass').onchange=e=>$('#loginForm input[value="orbit-preview"]').type=e.target.checked?'text':'password';
+$('#profile').onchange=()=>$('#demoId').value='orbit.'+$('#profile').value;
+$('#pauseRun').onclick=()=>{viewed.status=viewed.status==='Paused'?'Running':'Paused';drawRuns();};
+function csvText(rows){return rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');}
+$('#runExport').onclick=()=>downloadDemo('coverage-results.csv',csvText([['Question','Status','Source'],...viewed.rows.map((r,i)=>[r.question,i>=viewed.done?'Waiting':r.source?'Answered':'Not answered',r.source])]),'text/csv');
+$('#deleteChat').onclick=()=>{if(!confirm('Delete this demo conversation?'))return;clearTimeout(current.timer);sessions.splice(sessions.indexOf(current),1);openChat(null);};
+let batchTimer,batchRows=[];
+$('#batchTool').onclick=()=>{
+  $('#batchDocs').textContent=[...selected].map(d=>d.doc).join(' · ')||'Choose a document in the chat composer first.';
+  $('#batchRun').disabled=!selected.size||Boolean(batchTimer);
+  $('#batch').showModal();
+};
+$('#closeBatch').onclick=()=>$('#batch').close();
+$('#batchRun').onclick=()=>{
+  const docs=new Set(selected);batchRows=[['Question','Answer','Source']];
+  $('#batchRun').disabled=true;$('#batchDownload').hidden=true;$('#batchProgress').hidden=false;$('#batchProgress').value=0;
+  $('#batchStatus').textContent='Processing 3 sample questions…';
+  batchTimer=setInterval(()=>{
+    const i=batchRows.length-1, sample=samples[i], answer=library[i][0]?.versions.at(-1);
+    const found=docs.has(sample)&&answer;
+    batchRows.push([sample.question,found?answer.answer:'No matching sample answer',found?sample.doc:'']);
+    $('#batchProgress').value=i+1;
+    if(i===2){clearInterval(batchTimer);batchTimer=null;$('#batchStatus').textContent='3 of 3 questions processed.';$('#batchDownload').hidden=false;$('#batchRun').disabled=!selected.size;}
+  },300);
+};
+$('#batchDownload').onclick=()=>downloadDemo('branch-answers.csv',csvText(batchRows),'text/csv');
+sessions[1].day='Yesterday';
+$('#historyFilter').onchange=renderHistory;
+function filterDocuments(){
+  all('#sources label').forEach((label,i)=>{
+    const category=i===2?'Payments':'Branch operations';
+    label.hidden=($('#docCategory').selectedIndex>0&&$('#docCategory').value!==category)||!label.textContent.toLowerCase().includes($('#findDoc').value.trim().toLowerCase());
+  });
+}
+$('#findDoc').oninput=filterDocuments;$('#docCategory').onchange=filterDocuments;
+$('#pin').onclick=()=>{current.pinned=!current.pinned;renderHistory();$('#pin').textContent=current.pinned?'Unpin':'Pin';};
+function downloadDemo(name,content,type){
+  const link=element('a');link.href=URL.createObjectURL(new Blob([content],{type}));link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+$('#transcript').onclick=()=>downloadDemo('conversation.txt',current.messages.map(([user,content])=>(user?'You':'HiBot')+'\n'+content).join('\n\n'),'text/plain');
+$('#mic').onclick=()=>{$('#voice').hidden=false;$('#stopVoice').focus();};
+$('#cancelVoice').onclick=()=>{$('#voice').hidden=true;input.focus();};
+$('#stopVoice').onclick=()=>{input.value+=(input.value?' ':'')+'روش پیگیری درخواست کارت چیست؟';$('#voice').hidden=true;input.dispatchEvent(new Event('input'));input.focus();};
+sessions[0].title='Replacing a damaged card';
+sessions[0].messages=[
+ [true,'A customer’s debit card is damaged. Where should I start?'],
+ [false,'Open Card maintenance in the Card services handbook and choose Damaged card replacement. The sample procedure starts with verifying the customer’s identity and recording the reason for replacement.\n\nSource · Card services handbook, §4.2'],
+ [true,'How can the branch track the replacement?'],
+ [false,'Use the reference from the replacement request to open its status history. The example shows three stages: request received, card issued, and ready for collection.\n\nSource · Card services handbook, §4.3']
+];
+openChat(sessions[0]);
+$('.scroll').scrollTop=0;
 route();
 </script>
 </body></html>
