@@ -2,7 +2,7 @@
 
 Use the [HiBot prototype](../../hibot-chat-prototype.html) as the visual and interaction reference for the web chatbot. Open the HTML directly in a browser. It starts with a populated chat, and **New conversation** shows HiBot’s full welcome scene. Use the sidebar to review the workspace pages. The prototype runs offline with synthetic data, simulated dictation, and in-memory session changes. The deployed frontend uses the real application routes and data.
 
-The prototype lives on `design/hibot-orbit-prototype`. Its original design inputs are `negahorbit-platform/` and `HiBot Character.png`. Those inputs are local, untracked workspace files. The HTML embeds the logo and character, so a separate checkout can review the design and recover the assets from the reference if needed.
+The prototype and its original design inputs live on `implementation/hibot-orbit`. The source files are in the [NegahOrbit platform folder](../../negahorbit-platform/) and [HiBot Character.png](../../HiBot%20Character.png). The prototype HTML embeds the logo and character for offline review.
 
 ## Design and interaction reference
 
