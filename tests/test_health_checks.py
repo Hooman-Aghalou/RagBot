@@ -394,7 +394,7 @@ class HealthTests(unittest.IsolatedAsyncioTestCase):
         self.app.state.health_coordinator = self.coordinator
         db = NS(get_web_user_by_id=MagicMock(side_effect=AssertionError("lookup forbidden")))
         with patch.object(main.app, "state", self.app.state), patch.object(main, "db_manager", db), \
-             patch.dict("os.environ", {"WEB_SESSION_SECRET": "test-secret-" + "x" * 48, "WEB_SESSION_SECONDS": "900"}), \
+             patch.object(web_auth, "session_secret", return_value=b"x" * 32), \
              patch.object(main, "rag_system", object()), patch.object(main, "available_documents", []), patch.object(main, "ocr_service", None):
             async with httpx.AsyncClient(transport=httpx.ASGITransport(app=main.app), base_url="http://test") as client:
                 client.cookies.set(web_auth.SESSION_COOKIE, web_auth.create_session(1)[0])

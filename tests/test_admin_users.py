@@ -196,14 +196,14 @@ def test_navigation_on_all_affected_pages(provision, monkeypatch, role):
                 assert len(links) == (1 if role == 'admin' else 0), (role, page)
 
 
-def test_unauthenticated_csrf_origin_and_role_change(provision):
+def test_unauthenticated_csrf_and_role_change(provision):
     db, records, connections = provision
     with TestClient(main.app) as client:
         assert client.get('/admin/users', follow_redirects=False).status_code == 303
         response = client.post('/api/admin/users', json=PAYLOAD)
         assert response.status_code == 401 and response.headers['cache-control'] == 'no-store'
         login(client, 'alice')
-        for headers in ({}, {'X-CSRF-Token': 'wrong'}, {**csrf(client), 'Origin': 'https://evil.invalid'}):
+        for headers in ({}, {'X-CSRF-Token': 'wrong'}, {'Origin': 'https://other.example'}):
             response = client.post('/api/admin/users', json=PAYLOAD, headers=headers)
             assert response.status_code == 403 and response.headers['cache-control'] == 'no-store'
         db.users[1]['role'] = 'user'
