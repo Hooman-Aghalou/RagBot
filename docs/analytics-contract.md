@@ -33,7 +33,7 @@ selects query text, answers, customer identifiers, document content, or
 1. Use the project's Python environment and configured **development** database.
    Start the existing app locally with:
    ```sh
-   WEB_ENVIRONMENT=development WEB_COOKIE_MODE=local-http WEB_PUBLIC_ORIGIN=http://localhost:7000 /root/miniconda3/envs/faq/bin/python -m uvicorn main:app --host 127.0.0.1 --port 7000
+   /root/miniconda3/envs/faq/bin/python -m uvicorn main:app --host 127.0.0.1 --port 7000
    ```
 2. Open [http://localhost:7000](http://localhost:7000), sign in with a development
    `admin` account, and open [http://localhost:7000/analytics](http://localhost:7000/analytics).

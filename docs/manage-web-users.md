@@ -2,8 +2,6 @@
 
 `scripts/manage_web_users.py` manages browser accounts in the existing PostgreSQL `users` table. It is environment-agnostic: the selected env file determines the database. The same commands, prompts, and checks apply everywhere. By default it reads the checkout root `.env`; pass `--env-file PATH` before the command to select another file. The file must define `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD`. No database credentials are printed.
 
-`WEB_ENVIRONMENT` is used elsewhere by RagBot browser/session configuration, but `manage_web_users.py` does not use it to decide whether user management is allowed.
-
 The CLI has no schema, delete, password-reset, bulk-seeding, role-editor, or custom-grant command. Effective permissions come only from the selected role in `web_permissions.py`. The browser middleware reads the current database role for every request. `dashboard_viewer` can chat and browse Knowledge Base read-only; a different permission combination requires a reviewed policy change.
 
 ## Create an account from the dashboard
@@ -16,7 +14,7 @@ Username uses the CLI policy: 1–100 characters, trimmed, with no whitespace or
 
 The database generates the integer ID. The shared provisioning code generates a UUID and bcrypt hash, sets `is_active=true`, `is_verified=false`, empty settings, and matching UTC creation/update timestamps. `last_login_at` stays unset until login; national code, bio, and avatar remain optional. This uses the current `DatabaseManager`/CLI schema contract, not the legacy initial Alembic migration. **No schema change or migration is necessary.** The existing database user needs INSERT access and access to the users ID sequence, as with CLI creation.
 
-For an authorized browser request, the API accepts exactly these six JSON string fields: `username`, `email`, `full_name`, `role`, `password`, `confirm_password`. It uses the application's existing database configuration, signed session cookie, CSRF token, and origin checks. IDs, hashes, grants, settings, status flags, and timestamps cannot be supplied. Both routes and all authorization/validation responses use `Cache-Control: no-store`.
+For an authorized browser request, the API accepts exactly these six JSON string fields: `username`, `email`, `full_name`, `role`, `password`, `confirm_password`. It uses the application's existing database configuration, signed session cookie and CSRF token. IDs, hashes, grants, settings, status flags, and timestamps cannot be supplied. Both routes and all authorization/validation responses use `Cache-Control: no-store`.
 
 Success returns **201** with only `user: {id, uuid, username, email, full_name, role, is_active, is_verified}`. The page shows the username, role, and ID and clears both password fields. Invalid input returns **422** with fixed field/error codes, without echoing submitted values. Duplicate username/email returns **409**, including a uniqueness race during insertion; existing accounts are never overwritten. Unauthenticated API requests return **401** (page requests redirect to login), and permission/CSRF/origin failures return **403**. Database failures use the existing safe **503** dependency-error response. If a network failure leaves the outcome uncertain, check the account using the CLI before retrying. Creation request and response bodies are excluded from HTTP logging. Passwords are never placed in URLs or browser storage.
 

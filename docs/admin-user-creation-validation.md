@@ -10,7 +10,7 @@ untracked benchmarks, documentation, and `test.json` were left untouched.
 
 - Page: `GET /admin/users`. Creation: `POST /api/admin/users`.
 - Permission: `users_manage`, granted only to `admin` and explicitly registered
-  for both routes. Existing signed-cookie identity, CSRF, origin checks, and
+  for both routes. Existing signed-cookie identity, CSRF, and
   current database role remain the authorization mechanism. Unknown roles/routes
   remain denied. Creation does not set session cookies or replace the acting admin.
 - Shared, non-interactive validation, hashing, duplicate mapping, and INSERT live
@@ -24,7 +24,7 @@ untracked benchmarks, documentation, and `test.json` were left untouched.
 - Creation accepts only the six documented strings. The response has an explicit
   account-field allowlist. Validation errors contain fixed field/error codes;
   creation request/response bodies are excluded from HTTP logging. Early browser
-  authentication/CSRF/origin responses now also carry `Cache-Control: no-store`.
+  authentication and CSRF responses now also carry `Cache-Control: no-store`.
 - The dashboard reuses local fonts, icons, colors, focus controls, saved theme and
   language, and fingerprinted assets with integrity attributes. The Users partial
   is permission gated; Knowledge Base retains its header. Knowledge coverage

@@ -60,8 +60,6 @@ def load_logging_settings() -> LoggingSettings:
     service = os.getenv("LOG_SERVICE_NAME", "ragbot")
     environment = os.getenv("LOG_ENVIRONMENT")
     if environment is None:
-        environment = os.getenv("WEB_ENVIRONMENT")
-    if environment is None:
         environment = os.getenv("ENVIRONMENT")
     if environment is None:
         environment = "unknown"

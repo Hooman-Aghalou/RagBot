@@ -8,10 +8,12 @@ import hmac
 import json
 import os
 import secrets
+import tempfile
 import time
 from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
 from typing import Annotated
-from urllib.parse import urlsplit
 
 from fastapi import Depends, HTTPException, Request
 from fastapi.responses import JSONResponse, RedirectResponse
@@ -22,38 +24,30 @@ SESSION_COOKIE = "ragbot_web_session"
 CSRF_COOKIE = "ragbot_web_csrf"
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 MAX_COOKIE_LENGTH = 1024
+SESSION_KEY_PATH = Path(__file__).resolve().parent / "storage" / "web-session.key"
 
 
+@lru_cache(maxsize=1)
 def session_secret() -> bytes:
-    value = os.getenv("WEB_SESSION_SECRET", "")
-    if len(value.encode("utf-8")) < 32:
-        raise RuntimeError("WEB_SESSION_SECRET must contain at least 32 bytes")
-    return value.encode("utf-8")
-
-
-def cookie_secure() -> bool:
-    mode = os.getenv("WEB_COOKIE_MODE", "https").lower()
-    environment = os.getenv("WEB_ENVIRONMENT", "production").lower()
-    origin = os.getenv("WEB_PUBLIC_ORIGIN", "")
-    parsed = urlsplit(origin)
-    valid_origin = (bool(parsed.hostname) and not parsed.username and not parsed.password
-                    and not parsed.path and not parsed.query and not parsed.fragment
-                    and origin == f"{parsed.scheme}://{parsed.netloc}")
-    if mode == "https":
-        if not valid_origin or parsed.scheme != "https":
-            raise RuntimeError("WEB_PUBLIC_ORIGIN must be the external HTTPS origin")
-        return True
-    if mode == "local-http" and environment == "development":
-        if not valid_origin or parsed.scheme != "http" or parsed.hostname not in {"localhost", "127.0.0.1"}:
-            raise RuntimeError("local-http requires a localhost WEB_PUBLIC_ORIGIN")
-        return False
-    if mode == "public-http" and environment == "development":
-        if not valid_origin or parsed.scheme != "http":
-            raise RuntimeError(
-                "public-http requires an HTTP WEB_PUBLIC_ORIGIN"
-            )
-        return False
-    raise RuntimeError("WEB_COOKIE_MODE must be https or development local-http/public-http")
+    """Load the shared key, publishing it atomically on the first startup."""
+    path = SESSION_KEY_PATH
+    try:
+        key = path.read_bytes()
+    except FileNotFoundError:
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=path.parent, suffix=".tmp") as pending:
+            pending.write(secrets.token_bytes(32))
+            pending.flush()
+            os.fsync(pending.fileno())
+            try:
+                # A concurrently starting worker may have already published its key.
+                os.link(pending.name, path)
+            except FileExistsError:
+                pass
+            key = path.read_bytes()
+    if len(key) != 32 or path.stat().st_mode & 0o077:
+        raise RuntimeError("Browser session key must contain 32 bytes and be private to the service user")
+    return key
 
 
 def session_seconds() -> int:
@@ -64,9 +58,8 @@ def session_seconds() -> int:
 
 
 def validate_config() -> None:
-    session_secret()
-    cookie_secure()
     session_seconds()
+    session_secret()
 
 
 def _encode(data: bytes) -> str:
@@ -153,17 +146,17 @@ def valid_job_access(job_id: str, user_id: int, access: str) -> bool:
                 hmac.compare_digest(access, job_access_token(job_id, user_id)))
 
 
-def set_cookies(response, session: str, csrf: str) -> None:
+def set_cookies(request: Request, response, session: str, csrf: str) -> None:
     common = {"max_age": session_seconds(), "path": "/", "samesite": "strict",
-              "secure": cookie_secure()}
+              "secure": request.url.scheme == "https"}
     response.set_cookie(SESSION_COOKIE, session, httponly=True, **common)
     response.set_cookie(CSRF_COOKIE, csrf, httponly=False, **common)
     response.headers["Cache-Control"] = "no-store"
 
 
-def clear_cookies(response) -> None:
+def clear_cookies(request: Request, response) -> None:
     for name in (SESSION_COOKIE, CSRF_COOKIE):
-        response.delete_cookie(name, path="/", samesite="strict", secure=cookie_secure())
+        response.delete_cookie(name, path="/", samesite="strict", secure=request.url.scheme == "https")
     response.headers["Cache-Control"] = "no-store"
 
 
@@ -184,18 +177,6 @@ def web_route(path: str, method: str = "GET") -> bool:
 
 async def web_auth_middleware(request: Request, call_next, db, templates):
     path = request.url.path
-    if (request.method in {"GET", "HEAD"} and path in {"/", "/app"}
-            and request.scope["scheme"] == "http"
-            and os.getenv("WEB_COOKIE_MODE", "").lower() == "local-http"):
-        # VS Code may open a forwarded port at 127.0.0.1. Use the configured
-        # localhost origin before the browser submits credentials or sets cookies.
-        origin = os.getenv("WEB_PUBLIC_ORIGIN", "")
-        canonical = "http://localhost"
-        if origin == canonical or origin.startswith(canonical + ":"):
-            alias = "127.0.0.1" + origin[len(canonical):]
-            if request.headers.get("host") == alias:
-                return RedirectResponse(origin + path, status_code=303,
-                                        headers={"Cache-Control": "no-store"})
     if not web_route(path, request.method):
         return await call_next(request)
     payload = verify_session(request.cookies.get(SESSION_COOKIE, ""))
@@ -231,9 +212,6 @@ async def web_auth_middleware(request: Request, call_next, db, templates):
                 and hmac.compare_digest(csrf, expected)
                 and hmac.compare_digest(header, expected)):
             return JSONResponse({"detail": "CSRF validation failed"}, status_code=403, headers={"Cache-Control": "no-store"})
-        origin = request.headers.get("origin")
-        if origin and origin != os.environ["WEB_PUBLIC_ORIGIN"]:
-            return JSONResponse({"detail": "Invalid origin"}, status_code=403, headers={"Cache-Control": "no-store"})
     response = await call_next(request)
     response.headers["Cache-Control"] = "no-store"
     return response

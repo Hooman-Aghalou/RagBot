@@ -11,31 +11,21 @@ Chat session IDs are checked against the authenticated user's ID from the signed
 
 ## Signed session and CSRF
 
-Login uses the existing password service and returns only `{success, landing_path, user: {id, username, display_name, role, permissions, landing_path}}`. `/api/auth/me` returns the same safe user fields. The role and active status come from the current database row, and permissions are calculated by the reviewed server policy on each request. The browser uses the landing path and permissions only to guide the UI; API checks are authoritative. The `ragbot_web_session` cookie is signed with HMAC-SHA-256 using `WEB_SESSION_SECRET`. Its payload contains only an integer user ID, issue and expiration times, and a random nonce. The session cookie is `HttpOnly`, `SameSite=Strict`, host-only, and path `/`; it is `Secure` in HTTPS mode. Signatures and expiry are verified on **every request**, followed by a read-only lookup of `users(id, username, full_name, role, is_active)` in the existing database. An inactive or missing user is denied.
+Login uses the existing password service and returns only `{success, landing_path, user: {id, username, display_name, role, permissions, landing_path}}`. `/api/auth/me` returns the same safe user fields. The role and active status come from the current database row, and permissions are calculated by the reviewed server policy on each request. The browser uses the landing path and permissions only to guide the UI; API checks are authoritative. The `ragbot_web_session` cookie is signed with HMAC-SHA-256 using a key generated at first startup. Its payload contains only an integer user ID, issue and expiration times, and a random nonce. The session cookie is `HttpOnly`, `SameSite=Strict`, host-only, and path `/`; it is `Secure` when the request scheme is HTTPS. Signatures and expiry are verified on **every request**, followed by a read-only lookup of `users(id, username, full_name, role, is_active)` in the existing database. An inactive or missing user is denied.
 
-A second cookie, `ragbot_web_csrf`, contains a token derived from the signed session nonce. The browser script sends it in `X-CSRF-Token` for same-origin mutating web requests. The server verifies both values and checks `Origin` when supplied. The token is not an identity claim. The default lifetime is **900 seconds (15 minutes)**, bounded in code to 5–60 minutes. There is no sliding renewal. Rotating `WEB_SESSION_SECRET` invalidates all cookies and outstanding mass-answer job access values signed with the previous secret, so all workers must share the same secret during normal operation.
+A second cookie, `ragbot_web_csrf`, contains a token derived from the signed session nonce. The browser script sends it in `X-CSRF-Token` for same-origin mutating web requests. The server verifies both values against the signed session. Login accepts JSON requests. The token is not an identity claim. The default lifetime is **900 seconds (15 minutes)**, bounded in code to 5–120 minutes. There is no sliding renewal. Workers use the same private key at `storage/web-session.key`. Keep this file across restarts. Replacing the key and restarting all workers invalidates existing cookies and outstanding mass-answer job access values. Sessions and job access values issued before the migration to the generated key are invalidated at rollout.
 
 `/api/auth/logout` clears both cookies in the current browser. **It cannot revoke a copied cookie server-side. A copied, otherwise valid cookie remains usable until its signed expiration, unless the user is deactivated or the shared signing secret is rotated.** Do not describe logout as global revocation. The login page does not initialize the document system; system initialization now requires the `system` grant. GET `/api/sessions` is read-only; when it is empty, the browser creates the usual initial chat through CSRF-protected POST.
 
 ## Ubuntu development server with VS Code Remote-SSH
 
-The untracked `.env` on this server has the following variable names, with a generated strong secret kept private. The `env.example` placeholder is deliberately too short for startup; generate a real value with a secret manager or `openssl rand -hex 32`:
-
-```text
-WEB_ENVIRONMENT
-WEB_COOKIE_MODE
-WEB_PUBLIC_ORIGIN
-WEB_SESSION_SECONDS
-WEB_SESSION_SECRET
-```
-
-For this server the non-secret WEB settings are development, local-http, `http://localhost:7000`, and 900 seconds. Start the app on the Ubuntu server from the repository root:
+Start the app from the repository root. Browser auth uses a 900-second session lifetime by default.
 
 ```bash
 /root/miniconda3/envs/faq/bin/python -m uvicorn main:app --host 127.0.0.1 --port 7000
 ```
 
-Forward port `7000` in VS Code Remote-SSH and open **`http://localhost:7000`** in the local browser. Use `localhost` consistently; an origin of `http://127.0.0.1:7000` is different. Local HTTP mode starts only with `WEB_ENVIRONMENT=development` and an explicit localhost origin. The cookie omits `Secure` only in this development mode. `.env` is untracked and must remain uncommitted.
+Forward port `7000` in VS Code Remote-SSH and open **`http://localhost:7000`** in the local browser.
 
 Run the focused and relevant tests:
 
@@ -47,11 +37,11 @@ For a manual browser check, log in as two existing test users in separate profil
 
 ## Production CI/CD and gateway decisions
 
-Supply the same strong `WEB_SESSION_SECRET` to every worker through the CI/CD secret manager; do not place it in the image, repository, or logs. Set `WEB_ENVIRONMENT=production`, `WEB_COOKIE_MODE=https`, `WEB_PUBLIC_ORIGIN=https://<exact-browser-origin>` (include a nonstandard port if used), and `WEB_SESSION_SECONDS=900` unless a shorter policy is chosen. The app refuses to start in HTTPS mode without an external HTTPS origin. The gateway must terminate HTTPS and forward `Cookie`, `Origin`, `X-CSRF-Token`, and `X-Job-Access` without logging their values. Verify that `Set-Cookie` reaches the browser with `Secure; HttpOnly; SameSite=Strict` on the session cookie and that the origin matches exactly. Keep `/api/mobile/*` and `/api/internal/evaluation/v1/*` behind their intended independent gateway/network controls.
+Give the service user write access to the deployment’s persistent `storage/` directory on first startup. All web workers must see the same key file. If a gateway terminates HTTPS, allow the gateway’s address through Uvicorn’s `FORWARDED_ALLOW_IPS` setting and have the gateway set `X-Forwarded-Proto: https`. Forward `Cookie`, `X-CSRF-Token`, and `X-Job-Access` without logging their values. Verify that the session cookie reaches the browser with `Secure`, `HttpOnly`, and `SameSite=Strict` over HTTPS. Keep mobile and evaluation traffic behind their independent gateway controls.
 
 If central logout or immediate revocation becomes required, choose shared server-side state (for example a gateway session store or a revocation registry) and define its availability, expiry cleanup, and secret rotation procedures. If the gateway later manages identity, it must authenticate each request, strip any client-supplied identity headers, and send authenticated identity only over a trusted hop with an explicit verification contract in the app. **Never trust a browser-supplied identity header merely because a gateway exists.** Neither feature is implemented in this step.
 
-The live gateway behavior is not established from this repository. Verify HTTPS forwarding, origin behavior, cookie flags, and separate mobile/evaluation routing in a staging deployment before production rollout. No database migration is required.
+The live gateway behavior is not established from this repository. Verify HTTPS forwarding, cookie flags, and separate mobile/evaluation routing in a staging deployment before production rollout. No database migration is required.
 
 ## Credential and gateway gates before wider access
 
@@ -80,5 +70,5 @@ change any user row.
 Expose `/api/login` broadly only after a gateway login throttle or another
 shared, multi-worker control is configured and tested, with monitoring and an
 incident response threshold. A per-process limiter is insufficient across
-multiple workers. Production HTTPS, cookie forwarding, origin handling, and
+multiple workers. Production HTTPS, cookie forwarding, and
 independent mobile/evaluation gateway routing remain deployment gates.

@@ -595,11 +595,11 @@ class MobileLoginRequest(BaseModel):
 # ----------------------------------------------------------------------
 @app.post("/api/login")
 async def login(req: LoginRequest, request: Request):
-    validate_config()
-    origin = request.headers.get("origin")
-    expected_origin = os.getenv("WEB_PUBLIC_ORIGIN") or str(request.base_url).rstrip("/")
-    if origin and origin != expected_origin:
-        raise HTTPException(status_code=403, detail="Invalid origin")
+    media_type = request.headers.get("content-type", "").partition(";")[0].strip().lower()
+    if media_type != "application/json" and not (
+        media_type.startswith("application/") and media_type.endswith("+json")
+    ):
+        raise HTTPException(status_code=415, detail="Login requires application/json")
     user = await blocking_runner.run(
         authentication_service.authenticate,
         req.username,
@@ -613,7 +613,7 @@ async def login(req: LoginRequest, request: Request):
         session, csrf = create_web_session(user["id"])
         safe = safe_user(current)
         response = JSONResponse({"success": True, "user": safe, "landing_path": safe["landing_path"]})
-        set_cookies(response, session, csrf)
+        set_cookies(request, response, session, csrf)
         return response
     raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
 
@@ -626,7 +626,7 @@ async def auth_me(user: WebUser):
 @app.post("/api/auth/logout")
 async def logout(request: Request, user: WebUser):
     response = JSONResponse({"success": True})
-    clear_cookies(response)
+    clear_cookies(request, response)
     return response
 
 
@@ -1797,4 +1797,11 @@ if __name__ == "__main__":
     import uvicorn
 
 
-    uvicorn.run("main:app", host=os.getenv("API_HOST","185.50.38.120"), port=int(os.getenv("API_PORT", "7000")), reload=False,proxy_headers=True,forwarded_allow_ips="*", access_log=False)
+    uvicorn.run(
+        "main:app",
+        host=os.getenv("API_HOST", "185.50.38.120"),
+        port=int(os.getenv("API_PORT", "7000")),
+        reload=False,
+        proxy_headers=True,
+        access_log=False,
+    )

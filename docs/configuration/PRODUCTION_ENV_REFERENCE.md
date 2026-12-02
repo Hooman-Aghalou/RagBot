@@ -21,8 +21,6 @@ This is the hand-over list of every environment variable the RagBot application 
 
 | Variable | What to set |
 |---|---|
-| `WEB_SESSION_SECRET` | At least 32 random bytes from the secret manager. |
-| `WEB_PUBLIC_ORIGIN` | The exact external origin users open, such as `https://chat.example.com`, with no path, query or trailing slash. |
 | `TEI_EMBED_URL` | The production TEI embedding base URL. |
 | `TEI_RERANK_URL` | The production TEI reranking base URL. |
 | `MINIO_BUCKET` | The documents bucket. Empty or unset fails the startup bucket check. |
@@ -44,8 +42,6 @@ This is the hand-over list of every environment variable the RagBot application 
 | Variable | Value | Why |
 |---|---|---|
 | `RAG_PIPELINE_DEBUG` | `false` | When true, it prints raw queries, history, chunks and answers to stdout, and with the prompt sub-flag also full prompts. |
-| `WEB_COOKIE_MODE` | `https` | `local-http` is accepted only with `WEB_ENVIRONMENT=development`. |
-| `WEB_ENVIRONMENT` | `production` | This is also the default. |
 | `INTENT_CLASSIFIER_REQUIRED` | `true` | With `false`, a missing checkpoint silently turns the guardrail off, and every message is treated as actionable. |
 | `LOG_PII_REDACTION` | `true` | The only accepted value. `false` stops startup. |
 | `LOG_FORMAT` | `json` | The only accepted value. |
@@ -85,14 +81,10 @@ Required means startup fails without the variable. A blank in the template colum
 
 ### Web login (web chat, analytics, KB manager)
 
-These are validated at startup and on every login.
+The app creates a private session-signing key in persistent `storage/` on first startup. See [browser authentication deployment](../../WEB_AUTH_DEPLOYMENT.md) for key and HTTPS proxy setup.
 
 | Variable | Required | Code default | Template | What it does |
 |---|---|---|---|---|
-| `WEB_SESSION_SECRET` | Yes | none | (secret) | HMAC key that signs the browser session and CSRF cookies. At least 32 bytes. Use its own secret; never reuse it for `LOG_PII_HMAC_SECRET`. |
-| `WEB_PUBLIC_ORIGIN` | Yes | none | (fill in) | The external origin, checked against the browser's `Origin` header on login and every state-changing request (CSRF protection). Must be `https://` in https mode. |
-| `WEB_COOKIE_MODE` | No | `https` | `https` | `https` sets Secure cookies. `local-http` is for development only. |
-| `WEB_ENVIRONMENT` | No | `production` | `production` | Browser-auth stage. Only `development` changes behavior: it allows `local-http`. Also the log environment fallback. |
 | `WEB_SESSION_SECONDS` | No | `900` | `900` | Browser session lifetime in seconds, 300 to 7200. |
 
 ### Logging
@@ -106,7 +98,7 @@ These are validated at startup.
 | `LOG_PII_REDACTION` | No | `true` | `true` | Must be `true`. |
 | `LOG_BODY_MAX_BYTES` | No | `32768` | `32768` | Largest body the HTTP log middleware inspects, 1 to 262144. Larger bodies are logged as `[TRUNCATED]`. |
 | `LOG_SERVICE_NAME` | No | `ragbot` | `ragbot` | `service` field on every log event. ASCII letters, digits, `-` and `_`; at most 64 characters. |
-| `LOG_ENVIRONMENT` | No | falls back to `WEB_ENVIRONMENT`, then `ENVIRONMENT`, then `unknown` | `production` | `environment` field on every log event. An empty value fails startup. |
+| `LOG_ENVIRONMENT` | No | falls back to `ENVIRONMENT`, then `unknown` | `production` | `environment` field on every log event. An empty value fails startup. |
 | `LOG_REQUEST_BODY` | No | `true` | `true` | Logs PII-scrubbed request bodies on allowed routes. See Owner decisions. |
 | `LOG_RESPONSE_BODY` | No | `true` | `true` | Logs PII-scrubbed response bodies on allowed routes. |
 | `LOG_PII_HMAC_SECRET` | No | unset | commented out | Optional key for stable pseudonyms of PII in logs. Unset means PII is replaced with `[REDACTED]`. |
