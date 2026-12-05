@@ -62,10 +62,6 @@ http {
         proxy_hide_header Access-Control-Allow-Origin;
         add_header Access-Control-Allow-Origin "http://localhost:8765" always;
 
-        location = /api/asr/health {
-            limit_except GET { deny all; }
-            proxy_pass http://127.0.0.1:9081/api/health;
-        }
         location = /api/asr/only {
             limit_except POST { deny all; }
             proxy_pass http://127.0.0.1:9081;
@@ -97,10 +93,10 @@ RELAY = Service("ASR relay", 9082, "127.0.0.1")
 SERVICES = (RELAY, PUBLIC, LOCAL)
 
 
-def request(host, port, path, method="GET", headers=None):
+def request(host, port, path, headers=None):
     client = http.client.HTTPConnection(host, port, timeout=5)
     try:
-        client.request(method, path, body=b"" if method == "POST" else None, headers=headers or {})
+        client.request("GET", path, headers=headers or {})
         response = client.getresponse()
         try:
             body = response.read(65536).decode("utf-8").strip()
@@ -119,25 +115,13 @@ def request(host, port, path, method="GET", headers=None):
         client.close()
 
 
-def asr_ready(status, data):
-    if not 200 <= status < 300 or data is None or data.get("ready", True) is not True:
-        return False
-    state = data.get("status", "ok")
-    if state == "degraded":
-        return data.get("model_loaded") is True
-    return state in ("ok", "healthy", "ready") and data.get("model_loaded", True) is True
-
-
-def health(service, *, verify_route=False):
+def health(service):
     if service == RELAY:
         headers = {"Origin": LOCAL_ORIGIN}
-        status, cors, data = request(service.host, service.port, "/api/asr/health", headers=headers)
-        if not asr_ready(status, data) or cors.get("Access-Control-Allow-Origin") != LOCAL_ORIGIN:
-            return "ASR health or localhost CORS check failed"
-        if verify_route:
-            status, cors, _ = request(service.host, service.port, "/api/asr/only", "POST", headers)
-            if status not in (400, 422) or cors.get("Access-Control-Allow-Origin") != LOCAL_ORIGIN:
-                return "ASR transcription route or localhost CORS check failed"
+        # Nginx serves this response locally without contacting ASR.
+        status, cors, _ = request(service.host, service.port, "/", headers=headers)
+        if status != 404 or cors.get("Access-Control-Allow-Origin") != LOCAL_ORIGIN:
+            return "local relay check failed"
         return None
 
     status, _, data = request(service.host, service.port, "/api/health/ready")
@@ -178,7 +162,7 @@ def matching_listener(service, rows):
     if service != PUBLIC and any(row[3] != f"127.0.0.1:{service.port}" for row in rows):
         return False
     if service == RELAY:
-        # An existing loopback relay is verified by its health, CORS and transcription contract.
+        # The local relay response is verified separately.
         return True
 
     pids = set()
@@ -409,9 +393,6 @@ def preflight():
         except (OSError, ValueError, OverflowError):
             unavailable.append(name)
 
-    status, _, data = request("127.0.0.1", 9081, "/api/health")
-    if not asr_ready(status, data):
-        unavailable.append("ASR on port 9081")
     if unavailable:
         raise DemoError("staging prerequisites unavailable: " + ", ".join(unavailable)
                         + ". See docs/operations/STAGING_DEMO.md.")
@@ -422,7 +403,7 @@ def wait_until_ready(service, pid=None, timeout=START_TIMEOUT):
     while True:
         if pid is not None and process_start(pid) is None:
             raise DemoError(f"{service.name} exited during startup; check staging configuration and dependencies")
-        problem = health(service, verify_route=True)
+        problem = health(service)
         if problem is None:
             rows = listeners(service)
             if pid is not None and not any(
@@ -455,7 +436,7 @@ def start(bind):
                 to_start.append(service)
                 continue
             if service == RELAY:
-                problem = health(service, verify_route=True)
+                problem = health(service)
                 if problem:
                     raise DemoError(f"port {service.port} is occupied: {problem}")
             else:
@@ -503,7 +484,7 @@ def status():
         elif not matching_listener(service, rows):
             problem = "port conflict"
         else:
-            problem = health(service, verify_route=True)
+            problem = health(service)
         with owned_process(service) as fd:
             ownership = "script-owned process" if fd is not None else "no script-owned process"
         print(f"{service.name} on {service.port}: {problem or 'ready'} ({ownership})")

@@ -78,7 +78,6 @@ ROUTES = (
     ("GET", r"/app", "chat"),
     ("POST", r"/api/query", "chat"),
     ("POST", r"/api/query/stream", "chat"),
-    ("GET", r"/api/asr/health", "chat"),
     ("POST", r"/api/asr/only", "chat"),
     ("GET", r"/api/sessions", "sessions"),
     ("POST", r"/api/sessions", "sessions"),

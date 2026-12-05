@@ -52,7 +52,7 @@ def route_log_policy(path: str) -> RouteLogPolicy:
     if path == "/api/sessions" or path.startswith("/api/sessions/"):
         return RouteLogPolicy(True, False, False)
     if path in {"/api/ocr/extract", "/api/mass-answer", "/api/query/stream",
-                "/api/asr/health", "/api/asr/only"}:
+                "/api/asr/only"}:
         return RouteLogPolicy(True, False, False)
     return RouteLogPolicy()
 

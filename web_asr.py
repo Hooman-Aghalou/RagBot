@@ -7,8 +7,6 @@ from urllib.parse import urlsplit
 
 import httpx
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import Response
-
 
 _ORIGIN = re.compile(
     r"(https?)://(\[[0-9a-f:.]+\]|[a-z0-9.-]+)(?::([0-9]{1,5}))?/?",
@@ -16,7 +14,6 @@ _ORIGIN = re.compile(
 )
 _HOST_LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
 _MAX_UPLOAD_BYTES = 16 * 1024 * 1024
-_READY_STATES = ("ok", "healthy", "ready")
 router = APIRouter(prefix="/api/asr", include_in_schema=False)
 
 
@@ -71,42 +68,19 @@ def _uses_relay(origin: str) -> bool:
     return origin.startswith("http://") or _is_loopback(origin)
 
 
-async def _asr_request(method: str, path: str, **kwargs) -> httpx.Response:
+async def _forward_recording(body: bytes, content_type: str) -> httpx.Response:
     origin = _configured_origin()
     if not _uses_relay(origin):
         raise HTTPException(status_code=404, detail="ASR relay is not configured")
-    timeout = 2 if method == "GET" else 25
     try:
-        async with httpx.AsyncClient(timeout=timeout, trust_env=False) as client:
-            return await client.request(method, origin + path, **kwargs)
+        async with httpx.AsyncClient(timeout=25, trust_env=False) as client:
+            return await client.post(
+                origin + "/api/asr/only", content=body, headers={"Content-Type": content_type},
+            )
     except httpx.TimeoutException:
         raise HTTPException(status_code=504, detail="Speech service timed out") from None
     except httpx.RequestError:
         raise HTTPException(status_code=503, detail="Speech service unavailable") from None
-
-
-def _ready(response: httpx.Response) -> bool:
-    if not response.is_success:
-        return False
-    text = response.text.strip()
-    if not text or text.lower() in _READY_STATES:
-        return True
-    try:
-        data = response.json()
-    except ValueError:
-        return False
-    if not isinstance(data, dict) or data.get("ready", True) is not True:
-        return False
-    status = data.get("status", "ok")
-    if status == "degraded":
-        return data.get("model_loaded") is True
-    return status in _READY_STATES and data.get("model_loaded", True) is True
-
-
-@router.get("/health")
-async def asr_health():
-    response = await _asr_request("GET", "/api/health")
-    return Response(status_code=204 if _ready(response) else 503)
 
 
 @router.post("/only")
@@ -121,9 +95,7 @@ async def asr_only(request: Request):
         body.extend(chunk)
     if not body:
         raise HTTPException(status_code=400, detail="Recording is empty")
-    response = await _asr_request(
-        "POST", "/api/asr/only", content=bytes(body), headers={"Content-Type": content_type},
-    )
+    response = await _forward_recording(bytes(body), content_type)
     if response.status_code == 429:
         raise HTTPException(status_code=429, detail="Speech service is busy")
     if not response.is_success:
