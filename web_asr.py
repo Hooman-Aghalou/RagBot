@@ -1,4 +1,4 @@
-"""Dictation configuration and the authenticated relay for loopback ASR."""
+"""Dictation configuration and the authenticated relay for ASR."""
 
 import os
 import re
@@ -64,13 +64,17 @@ def _is_loopback(origin: str) -> bool:
 
 def browser_asr_origin() -> str:
     origin = _configured_origin()
-    return "/" if _is_loopback(origin) else origin
+    return "/" if _uses_relay(origin) else origin
+
+
+def _uses_relay(origin: str) -> bool:
+    return origin.startswith("http://") or _is_loopback(origin)
 
 
 async def _asr_request(method: str, path: str, **kwargs) -> httpx.Response:
     origin = _configured_origin()
-    if not _is_loopback(origin):
-        raise HTTPException(status_code=404, detail="Local ASR is not configured")
+    if not _uses_relay(origin):
+        raise HTTPException(status_code=404, detail="ASR relay is not configured")
     timeout = 2 if method == "GET" else 25
     try:
         async with httpx.AsyncClient(timeout=timeout, trust_env=False) as client:
@@ -91,15 +95,17 @@ def _ready(response: httpx.Response) -> bool:
         data = response.json()
     except ValueError:
         return False
-    return (isinstance(data, dict)
-            and data.get("status", "ok") in _READY_STATES
-            and data.get("model_loaded", True) is True
-            and data.get("ready", True) is True)
+    if not isinstance(data, dict) or data.get("ready", True) is not True:
+        return False
+    status = data.get("status", "ok")
+    if status == "degraded":
+        return data.get("model_loaded") is True
+    return status in _READY_STATES and data.get("model_loaded", True) is True
 
 
 @router.get("/health")
 async def asr_health():
-    response = await _asr_request("GET", "/api/asr/health")
+    response = await _asr_request("GET", "/api/health")
     return Response(status_code=204 if _ready(response) else 503)
 
 

@@ -64,7 +64,7 @@ http {
 
         location = /api/asr/health {
             limit_except GET { deny all; }
-            proxy_pass http://127.0.0.1:9081;
+            proxy_pass http://127.0.0.1:9081/api/health;
         }
         location = /api/asr/only {
             limit_except POST { deny all; }
@@ -120,10 +120,12 @@ def request(host, port, path, method="GET", headers=None):
 
 
 def asr_ready(status, data):
-    return (200 <= status < 300 and data is not None
-            and data.get("status", "ok") in ("ok", "healthy", "ready")
-            and data.get("model_loaded", True) is True
-            and data.get("ready", True) is True)
+    if not 200 <= status < 300 or data is None or data.get("ready", True) is not True:
+        return False
+    state = data.get("status", "ok")
+    if state == "degraded":
+        return data.get("model_loaded") is True
+    return state in ("ok", "healthy", "ready") and data.get("model_loaded", True) is True
 
 
 def health(service, *, verify_route=False):
@@ -407,7 +409,7 @@ def preflight():
         except (OSError, ValueError, OverflowError):
             unavailable.append(name)
 
-    status, _, data = request("127.0.0.1", 9081, "/api/asr/health")
+    status, _, data = request("127.0.0.1", 9081, "/api/health")
     if not asr_ready(status, data):
         unavailable.append("ASR on port 9081")
     if unavailable:
