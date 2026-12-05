@@ -160,6 +160,19 @@
   color: var(--text-primary);
 }
 
+#language-toggle {
+  min-width: 55px;
+  justify-content: center;
+}
+
+@media (max-width: 639px) {
+  #language-toggle {
+    position: absolute;
+    top: 60px;
+    right: clamp(18px, 4vw, 52px);
+  }
+}
+
 .pill-btn kbd {
   padding: 2px 6px;
   border-radius: 4px;

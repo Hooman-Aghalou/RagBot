@@ -1,4 +1,5 @@
 import { escapeHtml, normalizeServiceUrl } from './store.js';
+import { localize, t } from './language.js';
 
 export class ServicesDrawer {
   constructor({ drawerEl, store, onJumpService, onToast, onOpen }) {
@@ -49,9 +50,9 @@ export class ServicesDrawer {
     this.renderBody();
   }
 
-  showDrawerToast(msg) {
+  showDrawerToast(msg, values) {
     if (!this.toastEl) return;
-    this.toastEl.textContent = msg;
+    this.toastEl.textContent = t(msg, values);
     this.toastEl.classList.remove('is-hidden');
     clearTimeout(this._t);
     this._t = setTimeout(() => this.toastEl.classList.add('is-hidden'), 3200);
@@ -63,9 +64,10 @@ export class ServicesDrawer {
         <textarea id="raw-json-textarea" class="raw-textarea" spellcheck="false">${escapeHtml(JSON.stringify(this.store.config, null, 2))}</textarea>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <span id="raw-json-error" style="font-family:var(--font-mono);font-size:11px;color:#D99A4E;"></span>
-          <button type="button" class="cta-pill" data-drawer-action="apply-raw">Apply Raw JSON</button>
+          <button type="button" class="cta-pill" data-drawer-action="apply-raw" data-i18n>Apply Raw JSON</button>
         </div>
       `;
+      localize(this.bodyEl);
       return;
     }
 
@@ -77,39 +79,40 @@ export class ServicesDrawer {
           <div class="svc-card-head">
             <div style="display:flex;align-items:center;gap:8px;">
               <span class="service-kicker-tag">0${svc.order}</span>
-              <strong style="font-family:var(--font-grotesk);font-size:0.92rem;">${escapeHtml(svc.title)}</strong>
-              <span class="service-kicker-tag">${escapeHtml(svc.kicker)}</span>
+              <strong style="font-family:var(--font-grotesk);font-size:0.92rem;" data-i18n>${escapeHtml(svc.title)}</strong>
+              <span class="service-kicker-tag" data-i18n>${escapeHtml(svc.kicker)}</span>
             </div>
-            <button type="button" class="close-text-btn" data-preview-service="${escapeHtml(svc.id)}">Preview 3D</button>
+            <button type="button" class="close-text-btn" data-preview-service="${escapeHtml(svc.id)}" data-i18n>Preview 3D</button>
           </div>
           <div>
-            <label class="field-label">Address (URL or IP:Port)</label>
+            <label class="field-label" data-i18n>Address (URL or IP:Port)</label>
             <input class="field-control"
                    type="text"
                    data-service-id="${escapeHtml(svc.id)}"
                    data-field="url"
                    value="${escapeHtml(svc.url)}"
+                   data-i18n="placeholder"
                    placeholder="http://192.168.10.25:8001 or https://..." />
           </div>
           <div class="field-row-2">
             <div>
-              <label class="field-label">Open In</label>
+              <label class="field-label" data-i18n>Open In</label>
               <select class="field-control" data-service-id="${escapeHtml(svc.id)}" data-field="openIn">
-                <option value="same-tab" ${svc.openIn === 'same-tab' ? 'selected' : ''}>same-tab</option>
-                <option value="new-tab" ${svc.openIn === 'new-tab' ? 'selected' : ''}>new-tab</option>
+                <option value="same-tab" ${svc.openIn === 'same-tab' ? 'selected' : ''} data-i18n>same-tab</option>
+                <option value="new-tab" ${svc.openIn === 'new-tab' ? 'selected' : ''} data-i18n>new-tab</option>
               </select>
             </div>
             <div>
-              <label class="field-label">Status</label>
+              <label class="field-label" data-i18n>Status</label>
               <select class="field-control" data-service-id="${escapeHtml(svc.id)}" data-field="status">
-                <option value="live" ${svc.status === 'live' ? 'selected' : ''}>live</option>
-                <option value="beta" ${svc.status === 'beta' ? 'selected' : ''}>beta</option>
-                <option value="coming-soon" ${svc.status === 'coming-soon' ? 'selected' : ''}>coming-soon</option>
+                <option value="live" ${svc.status === 'live' ? 'selected' : ''} data-i18n>live</option>
+                <option value="beta" ${svc.status === 'beta' ? 'selected' : ''} data-i18n>beta</option>
+                <option value="coming-soon" ${svc.status === 'coming-soon' ? 'selected' : ''} data-i18n>coming-soon</option>
               </select>
             </div>
           </div>
           <div>
-            <label class="field-label">Tagline</label>
+            <label class="field-label" data-i18n>Tagline</label>
             <input class="field-control"
                    type="text"
                    data-service-id="${escapeHtml(svc.id)}"
@@ -119,6 +122,7 @@ export class ServicesDrawer {
         </div>
       `;
     }).join('');
+    localize(this.bodyEl);
   }
 
   bindEvents() {
@@ -172,7 +176,7 @@ export class ServicesDrawer {
           if (errEl) errEl.textContent = '';
           this.showDrawerToast('Applied raw JSON to NegahOrbit.');
         } catch (err) {
-          if (errEl) errEl.textContent = `Invalid JSON: ${err.message}`;
+          if (errEl) errEl.textContent = t('Invalid JSON: {error}', { error: t(err.message) });
         }
       }
     });
@@ -198,9 +202,9 @@ export class ServicesDrawer {
         try {
           this.store.replaceConfig(JSON.parse(reader.result));
           this.renderBody();
-          this.showDrawerToast(`Imported ${file.name}.`);
+          this.showDrawerToast('Imported {file}.', { file: file.name });
         } catch (err) {
-          this.showDrawerToast(`Import failed: ${err.message}`);
+          this.showDrawerToast('Import failed: {error}', { error: t(err.message) });
         }
       };
       reader.readAsText(file);

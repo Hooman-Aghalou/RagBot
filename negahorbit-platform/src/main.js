@@ -6,8 +6,10 @@ import { ServicesDrawer } from './ui/servicesDrawer.js';
 import { OverlaysController } from './ui/overlays.js';
 import { AgentMascot } from './ui/agentMascot.js';
 import { StageController } from './scene/stageController.js';
+import { localize, savedLanguage, setLanguage, toggleLanguage } from './ui/language.js';
 
 async function initNegahOrbit() {
+  setLanguage(savedLanguage());
   const store = new PlatformStore();
 
   const scrollToChapter = (chapterIndex) => {
@@ -31,11 +33,12 @@ async function initNegahOrbit() {
       servicesDrawer?.close();
     }
   });
+  overlays.updateLanguage();
 
   const themeController = new ThemeController({
     container: document.getElementById('theme-switcher'),
     onThemeChange: (theme) => stage?.setTheme(theme),
-    onToast: (msg) => overlays.showToast(msg)
+    onToast: (msg, values) => overlays.showToast(msg, values)
   });
 
   const launchService = (serviceId) => {
@@ -96,6 +99,14 @@ async function initNegahOrbit() {
     }
   });
 
+  document.getElementById('language-toggle').addEventListener('click', () => {
+    toggleLanguage();
+    themeController.updateLanguage();
+    overlays.updateLanguage();
+    if (cmdPalette.isOpen) cmdPalette.renderResults(cmdPalette.inputEl.value);
+    stage?.cacheScrollMetrics();
+  });
+
   const fileConfig = await store.loadFromServicesFile();
   if (fileConfig?.defaultTheme) {
     themeController.applyDefaultIfUnset(fileConfig.defaultTheme);
@@ -105,6 +116,7 @@ async function initNegahOrbit() {
     stageEl: document.getElementById('agent-stage'),
     initialTheme: themeController.getActiveTheme()
   });
+  localize(agentMascot.stageEl);
 
   stage = new StageController({
     canvas: document.getElementById('webgl-canvas'),

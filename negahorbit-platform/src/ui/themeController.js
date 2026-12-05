@@ -1,4 +1,5 @@
 import { THEMES, THEME_ORDER, THEME_STORAGE_KEY } from '../config/themes.js';
+import { t } from './language.js';
 
 export class ThemeController {
   constructor({ container, onThemeChange, onToast }) {
@@ -40,9 +41,7 @@ export class ThemeController {
       return `
         <button type="button"
                 class="theme-swatch-btn"
-                data-theme-id="${t.id}"
-                title="${t.name} (Press T to cycle)"
-                aria-label="Switch to ${t.name} palette">
+                data-theme-id="${t.id}">
           <span class="swatch-disc" style="background: linear-gradient(135deg, ${t.swatches[0]} 50%, ${t.swatches[1]} 50%);"></span>
         </button>
       `;
@@ -61,6 +60,17 @@ export class ThemeController {
     });
   }
 
+  updateLanguage() {
+    if (!this.container) return;
+    this.container.querySelectorAll('[data-theme-id]').forEach((btn) => {
+      const name = t(THEMES[btn.dataset.themeId].name);
+      btn.title = t('{name} (Press T to cycle)', { name });
+      btn.setAttribute('aria-label', t('Switch to {name} palette', { name }));
+    });
+    const label = this.container.querySelector('#active-theme-label');
+    if (label) label.textContent = t(this.getActiveTheme().name);
+  }
+
   apply(themeId, { silent = false, persist = true } = {}) {
     const theme = THEMES[themeId] || THEMES['obsidian-champagne'];
     this.currentId = theme.id;
@@ -73,13 +83,12 @@ export class ThemeController {
       this.container.querySelectorAll('[data-theme-id]').forEach((btn) => {
         btn.classList.toggle('is-active', btn.dataset.themeId === theme.id);
       });
-      const label = this.container.querySelector('#active-theme-label');
-      if (label) label.textContent = theme.name;
+      this.updateLanguage();
     }
 
     this.onThemeChange(theme);
     if (!silent && this.onToast) {
-      this.onToast(`Palette: ${theme.name}`);
+      this.onToast('Palette: {name}', { name: theme.name });
     }
   }
 

@@ -1,4 +1,5 @@
 import { escapeHtml, normalizeServiceUrl } from './store.js';
+import { t } from './language.js';
 import { THEMES, THEME_ORDER } from '../config/themes.js';
 
 export class CommandPalette {
@@ -38,11 +39,13 @@ export class CommandPalette {
     const q = (query || '').trim().toLowerCase();
     const services = this.store.getAllServices().filter((s) => {
       if (!q) return true;
-      return `${s.title} ${s.kicker} ${s.tagline} ${s.category} ${s.form} ${s.url}`.toLowerCase().includes(q);
+      return `${s.title} ${s.kicker} ${s.tagline} ${s.category} ${s.form} ${s.url} ${t(s.title)} ${t(s.kicker)} ${t(s.tagline)} ${t(s.form)}`.toLowerCase().includes(q);
     });
 
     const themeMatches = q
-      ? THEME_ORDER.map(id => THEMES[id]).filter(t => `theme palette ${t.name} ${t.id}`.toLowerCase().includes(q))
+      ? THEME_ORDER.map(id => THEMES[id]).filter(theme => (
+        `theme palette ${theme.name} ${theme.id} ${t('theme palette')} ${t(theme.name)}`.toLowerCase().includes(q)
+      ))
       : [];
 
     this.items = [
@@ -53,7 +56,7 @@ export class CommandPalette {
     if (this.selectedIdx >= this.items.length) this.selectedIdx = 0;
 
     if (!this.items.length) {
-      this.resultsEl.innerHTML = `<div style="padding:28px;text-align:center;font-family:var(--font-mono);font-size:11px;color:var(--text-muted);text-transform:uppercase;">No matching services or themes</div>`;
+      this.resultsEl.innerHTML = `<div style="padding:28px;text-align:center;font-family:var(--font-mono);font-size:11px;color:var(--text-muted);text-transform:uppercase;">${t('No matching services or themes')}</div>`;
       return;
     }
 
@@ -63,10 +66,10 @@ export class CommandPalette {
         return `
           <div class="cmd-row ${selClass}" data-cmd-idx="${idx}">
             <div>
-              <div class="cmd-row-title">Palette: ${escapeHtml(item.data.name)}</div>
-              <div class="cmd-row-sub">Switch NegahOrbit theme immediately</div>
+              <div class="cmd-row-title">${escapeHtml(t('Palette: {name}', { name: t(item.data.name) }))}</div>
+              <div class="cmd-row-sub">${t('Switch NegahOrbit theme immediately')}</div>
             </div>
-            <span class="service-kicker-tag">THEME</span>
+            <span class="service-kicker-tag">${t('THEME')}</span>
           </div>
         `;
       }
@@ -76,13 +79,13 @@ export class CommandPalette {
         <div class="cmd-row ${selClass}" data-cmd-idx="${idx}">
           <div style="min-width:0;">
             <div class="cmd-row-title">
-              <span>${escapeHtml(svc.title)}</span>
-              <span class="service-kicker-tag">${escapeHtml(svc.kicker)}</span>
+              <span>${escapeHtml(t(svc.title))}</span>
+              <span class="service-kicker-tag">${escapeHtml(t(svc.kicker))}</span>
             </div>
-            <div class="cmd-row-sub">${escapeHtml(svc.tagline)}</div>
+            <div class="cmd-row-sub">${escapeHtml(t(svc.tagline))}</div>
           </div>
           <button type="button" class="cta-pill" data-cmd-launch="${escapeHtml(svc.id)}" style="padding:5px 11px;font-size:10px;">
-            ${wired ? 'Launch ↗' : 'Wire ↗'}
+            ${t(wired ? 'Launch ↗' : 'Wire ↗')}
           </button>
         </div>
       `;

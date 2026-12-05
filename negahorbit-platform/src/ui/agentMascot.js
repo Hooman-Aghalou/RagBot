@@ -444,7 +444,7 @@ export class AgentMascot {
       <div class="agent-orbit-wrap" id="agent-orbit-back-wrap">
         ${buildOrbitLayerSvg('orbit-back-svg', false)}
       </div>
-      <div id="robot-inner" class="agent-breathe" title="Click to interact with NegahOrbit Agent">
+      <div id="robot-inner" class="agent-breathe" data-i18n="title" title="Click to interact with NegahOrbit Agent">
         <svg id="robot-holo-pulse" class="holo-pulse-ring" viewBox="0 0 280 280" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <rect x="48" y="48" width="184" height="184" rx="38" transform="rotate(45 140 140)" stroke="var(--accent)" stroke-width="1.8" stroke-opacity="0.9"/>
           <rect x="64" y="64" width="152" height="152" rx="30" transform="rotate(45 140 140)" stroke="var(--brand)" stroke-width="1.2" stroke-dasharray="6 6" stroke-opacity="0.8"/>
