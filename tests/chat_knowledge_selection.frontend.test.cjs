@@ -140,7 +140,8 @@ async function harness(dictation) {
   const fetch = async (url, options={}) => {
     const speechOrigin = mic?.dataset.asrOrigin;
     const speechBase = speechOrigin === '/' ? '' : speechOrigin;
-    if (speechOrigin && (url === speechBase + '/api/asr/health' || url === speechBase + '/api/asr/only')) {
+    const healthUrl = speechOrigin === '/' ? '/api/asr/health' : speechBase + '/api/health';
+    if (speechOrigin && (url === healthUrl || url === speechBase + '/api/asr/only')) {
       provider.push({url, options});
       const handler = url.endsWith('/health') ? state.health : state.transcribe;
       return handler(options);
@@ -172,6 +173,15 @@ async function harness(dictation) {
     URL, Request, Headers, Blob, FormData, AbortController, TextDecoder, Event,
     location: {href: chatOrigin + '/app', origin: chatOrigin, assign: path => redirects.push(path)},
     isSecureContext: dictation?.secure ?? true, MediaRecorder: media.Recorder, ...clock,
+    OfflineAudioContext: class {
+      constructor(channels, length, sampleRate) {
+        assert.deepEqual([channels, length, sampleRate], [1, 1, 16_000]);
+      }
+      async decodeAudioData(bytes) {
+        assert(bytes.byteLength > 0);
+        return {getChannelData: () => new Float32Array([-1, 0, 1])};
+      }
+    },
     navigator: {mediaDevices: {getUserMedia: constraints => {
       assert.equal(constraints.audio, true);
       state.permissionRequests++;
@@ -287,7 +297,7 @@ async function startRecording(h) {
   return h.media.recordings.at(-1);
 }
 
-test('loopback ASR uses the chatbot session and CSRF transport', async () => {
+test('relayed ASR uses the chatbot session and CSRF transport', async () => {
   const h = await harness({origin: '/'});
   h.select('NegahBoom_FAQ');
   await startRecording(h);
@@ -327,12 +337,20 @@ test('readiness and composer lock gate recording; Persian text is editable befor
   assert.equal(h.status.textContent, 'dictation_added');
   assert.equal(h.requests.filter(r => r.url === '/api/query/stream').length, 0);
   const [health, upload] = h.provider;
-  assert.equal(health.url, asrOrigin + '/api/asr/health');
+  assert.equal(health.url, asrOrigin + '/api/health');
   assert.equal(upload.url, asrOrigin + '/api/asr/only');
   assert.equal(upload.options.method, 'POST');
   assert.deepEqual([...upload.options.body.keys()], ['file']);
-  assert.equal(upload.options.body.get('file').name, 'dictation.mp4');
-  assert.equal(upload.options.body.get('file').type, 'audio/mp4;codecs=mp4a.40.2');
+  const file = upload.options.body.get('file');
+  assert.equal(file.name, 'dictation.wav');
+  assert.equal(file.type, 'audio/wav');
+  const pcm = Buffer.from(await file.arrayBuffer());
+  assert.equal(pcm.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(pcm.toString('ascii', 8, 12), 'WAVE');
+  assert.equal(pcm.readUInt16LE(22), 1);
+  assert.equal(pcm.readUInt32LE(24), 16_000);
+  assert.equal(pcm.readUInt32LE(40), 6);
+  assert.deepEqual([pcm.readInt16LE(44), pcm.readInt16LE(46), pcm.readInt16LE(48)], [-32768, 0, 32767]);
   for (const {options} of h.provider) {
     assert.equal(options.credentials, 'omit');
     assert.equal(options.headers, undefined);

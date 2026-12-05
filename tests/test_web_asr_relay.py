@@ -1,4 +1,5 @@
 import httpx
+import pytest
 from fastapi.testclient import TestClient
 
 import main
@@ -7,8 +8,9 @@ from tests.test_web_auth import csrf, login, setup
 from utils.http_logging_middleware import route_log_policy
 
 
-def test_local_asr_relay_authenticates_and_forwards_multipart(setup, monkeypatch):
-    monkeypatch.setenv("ASR_URL", "http://127.0.0.1:9081")
+@pytest.mark.parametrize("origin", ["http://127.0.0.1:9081", "http://192.0.2.20:9081"])
+def test_asr_relay_authenticates_and_forwards_multipart(setup, monkeypatch, origin):
+    monkeypatch.setenv("ASR_URL", origin)
     requests = []
 
     def upstream(request):
@@ -16,11 +18,13 @@ def test_local_asr_relay_authenticates_and_forwards_multipart(setup, monkeypatch
         assert "cookie" not in request.headers
         assert "x-csrf-token" not in request.headers
         if request.method == "GET":
-            return httpx.Response(200, json={"model_loaded": True, "base_model": "internal"})
+            return httpx.Response(200, json={"status": "degraded", "model_loaded": True})
         assert request.headers["content-type"].startswith("multipart/form-data; boundary=")
-        assert b'filename="note.m4a"' in request.content
+        assert b'filename="dictation.wav"' in request.content
         assert b"synthetic audio" in request.content
-        return httpx.Response(200, json={"text": "متن آزمایشی", "extra": "internal"})
+        return httpx.Response(
+            200, json={"text": "متن آزمایشی", "audio_duration_sec": 15.3, "used_vad": False}
+        )
 
     client_factory = httpx.AsyncClient
     monkeypatch.setattr(web_asr.httpx, "AsyncClient", lambda **kwargs: client_factory(
@@ -30,7 +34,7 @@ def test_local_asr_relay_authenticates_and_forwards_multipart(setup, monkeypatch
     with TestClient(main.app) as client:
         health = "/api/asr/health"
         endpoint = "/api/asr/only"
-        files = {"file": ("note.m4a", b"synthetic audio", "audio/mp4")}
+        files = {"file": ("dictation.wav", b"synthetic audio", "audio/wav")}
         assert client.get(health).status_code == 401
         assert client.post(endpoint, files=files).status_code == 401
         login(client, "alice")
@@ -43,8 +47,8 @@ def test_local_asr_relay_authenticates_and_forwards_multipart(setup, monkeypatch
         assert result.status_code == 200
         assert result.json() == {"text": "متن آزمایشی"}
         assert [str(request.url) for request in requests] == [
-            "http://127.0.0.1:9081/api/asr/health",
-            "http://127.0.0.1:9081/api/asr/only",
+            f"{origin}/api/health",
+            f"{origin}/api/asr/only",
         ]
         assert route_log_policy(endpoint).request_body is False
         assert route_log_policy(endpoint).response_body is False

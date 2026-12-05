@@ -1,11 +1,7 @@
 class ChatDictation {
   // Keep provider traffic out of the RagBot CSRF and session-expiration transport.
   static #fetch = window.fetch.bind(window);
-  static #formats = {
-    'audio/webm': 'webm',
-    'audio/ogg': 'ogg',
-    'audio/mp4': 'mp4',
-  };
+  static #sampleRate = 16_000;
   static #healthInterval = 30_000;
   static #recordingLimit = 45_000;
   static #recordingFinalizeTimeout = 3_000;
@@ -33,7 +29,7 @@ class ChatDictation {
     window.addEventListener('languagechange', () => this.render());
     if (this.origin) {
       if (window.isSecureContext && navigator.mediaDevices?.getUserMedia &&
-          window.MediaRecorder?.isTypeSupported) {
+          window.MediaRecorder?.isTypeSupported && window.OfflineAudioContext) {
         this.mimeType = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus',
           'audio/mp4', 'audio/webm', 'audio/ogg'].find(type => MediaRecorder.isTypeSupported(type));
       }
@@ -83,14 +79,16 @@ class ChatDictation {
     this.healthCheck = controller;
     let ready = false;
     try {
-      const {data} = await this.fetchJson('/api/asr/health', {}, 3_000, controller, async response => {
+      const path = this.origin === '/' ? '/api/asr/health' : '/api/health';
+      const {data} = await this.fetchJson(path, {}, 3_000, controller, async response => {
         const body = (await response.text()).trim();
         if (!body) return {};
         if (['ok', 'healthy', 'ready'].includes(body.toLowerCase())) return {status: body.toLowerCase()};
         return JSON.parse(body);
       });
       ready = Boolean(data && typeof data === 'object' && !Array.isArray(data) &&
-        (!Object.hasOwn(data, 'status') || ['ok', 'healthy', 'ready'].includes(data.status)) &&
+        (!Object.hasOwn(data, 'status') || ['ok', 'healthy', 'ready'].includes(data.status) ||
+          (data.status === 'degraded' && data.model_loaded === true)) &&
         (!Object.hasOwn(data, 'model_loaded') || data.model_loaded === true) &&
         (!Object.hasOwn(data, 'ready') || data.ready === true));
     } catch {
@@ -222,6 +220,33 @@ class ChatDictation {
     operation.stream = null;
   }
 
+  async encodeWav(recording) {
+    const sampleRate = ChatDictation.#sampleRate;
+    const context = new OfflineAudioContext(1, 1, sampleRate);
+    const audio = await context.decodeAudioData(await recording.arrayBuffer());
+    const samples = audio.getChannelData(0);
+    const dataSize = samples.length * 2;
+    const header = new DataView(new ArrayBuffer(44 + dataSize));
+    header.setUint32(0, 0x52494646); // RIFF
+    header.setUint32(4, 36 + dataSize, true);
+    header.setUint32(8, 0x57415645); // WAVE
+    header.setUint32(12, 0x666d7420); // fmt
+    header.setUint32(16, 16, true);
+    header.setUint16(20, 1, true); // PCM
+    header.setUint16(22, 1, true);
+    header.setUint32(24, sampleRate, true);
+    header.setUint32(28, sampleRate * 2, true);
+    header.setUint16(32, 2, true);
+    header.setUint16(34, 16, true);
+    header.setUint32(36, 0x64617461); // data
+    header.setUint32(40, dataSize, true);
+    for (let index = 0; index < samples.length; index++) {
+      const sample = Math.max(-1, Math.min(1, samples[index]));
+      header.setInt16(44 + index * 2, sample * (sample < 0 ? 32768 : 32767), true);
+    }
+    return new Blob([header], {type: 'audio/wav'});
+  }
+
   async transcribe(operation) {
     if (this.operation !== operation) return;
     if (operation.phase !== 'transcribing') {
@@ -229,20 +254,23 @@ class ChatDictation {
       return;
     }
     this.releaseMicrophone(operation);
-    const mimeType = operation.chunks[0]?.type || operation.recorder.mimeType;
-    const extension = ChatDictation.#formats[mimeType.split(';')[0].trim().toLowerCase()];
     if (!operation.chunks.length) {
       this.finish('dictation_empty_recording', true);
       return;
     }
-    if (!extension) {
-      this.finish('dictation_capture_error', true);
+    const recording = new Blob(operation.chunks);
+    operation.chunks.length = 0;
+    let wav;
+    try {
+      wav = await this.encodeWav(recording);
+    } catch {
+      if (this.operation === operation) this.finish('dictation_capture_error', true);
       return;
     }
+    if (this.operation !== operation) return;
 
     const form = new FormData();
-    form.append('file', new Blob(operation.chunks, {type: mimeType}), `dictation.${extension}`);
-    operation.chunks.length = 0;
+    form.append('file', wav, 'dictation.wav');
     const controller = new AbortController();
     operation.controller = controller;
     try {
