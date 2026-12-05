@@ -60,7 +60,7 @@ proposals, not routes authorized for implementation in P0.
 ## Authentication, permissions and ownership
 
 `web_auth.py` validates signed HttpOnly `ragbot_web_session` and a DB active user,
-SameSite strict cookies, origin and `X-CSRF-Token` derived from a nonce for unsafe
+SameSite strict cookies and `X-CSRF-Token` derived from a nonce for unsafe
 methods. `static/js/web_auth.js` adds the token to same-origin browser mutations
 and handles unauthenticated redirects. New browser routes must remain inside
 this boundary, not use mobile or internal-evaluation authentication exclusions.
@@ -357,7 +357,7 @@ Audit access comes from roles, in `COVERAGE_ROLE_CAPABILITIES` in
 `web_permissions.py`, while the audit is enabled (`KNOWLEDGE_COVERAGE_ENABLED`
 not `false`, in every environment). `admin` has all five capabilities;
 `dashboard_viewer` has results-view, evidence-view and export-download; every
-other role has none. Authentication, active user, CSRF, same-origin and owner
+other role has none. Authentication, active user, CSRF and owner
 checks apply; unknown routes remain denied.
 The operator namespace 0 does not represent a web account. Identical validated
 snapshots can be explicitly registered for multiple owners by trusted operator/

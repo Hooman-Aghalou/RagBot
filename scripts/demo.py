@@ -141,10 +141,6 @@ def health(service, *, verify_route=False):
     status, _, data = request(service.host, service.port, "/api/health/ready")
     data = data or {}
     if status == 200 and data.get("ready") is True:
-        if service == LOCAL:
-            redirect, headers, _ = request(service.host, service.port, "/app")
-            if redirect != 303 or headers.get("Location") != LOCAL_ORIGIN + "/app":
-                return "localhost login redirect check failed"
         return None
     failed = data.get("failed_components", [])
     if isinstance(failed, list):
@@ -167,11 +163,8 @@ def listeners(service):
 
 def app_environment(service):
     if service == PUBLIC:
-        return {"WEB_PUBLIC_ORIGIN": PUBLIC_ORIGIN}
+        return {}
     return {
-        "WEB_ENVIRONMENT": "development",
-        "WEB_COOKIE_MODE": "local-http",
-        "WEB_PUBLIC_ORIGIN": LOCAL_ORIGIN,
         "ASR_URL": RELAY_ORIGIN,
         "KNOWLEDGE_COVERAGE_ENABLED": "false",
     }
@@ -216,8 +209,7 @@ def matching_listener(service, rows):
         else:
             return False
         for key, value in app_environment(service).items():
-            default = os.environ.get(key) if service == PUBLIC else None
-            if environment.get(key, default) != value:
+            if environment.get(key) != value:
                 return False
     return bool(app_pids) and worker_parents <= app_pids
 
@@ -393,11 +385,6 @@ def staging_configuration():
     minio = urlsplit("//" + endpoint)
     if endpoint != file_config.get("MINIO_ENDPOINT") or minio.hostname not in LOOPBACK:
         raise DemoError("staging guard refused MINIO_ENDPOINT")
-    if os.environ.get("WEB_PUBLIC_ORIGIN") != PUBLIC_ORIGIN:
-        raise DemoError(f"set WEB_PUBLIC_ORIGIN to {PUBLIC_ORIGIN} for the normal staging app")
-    if (os.environ.get("WEB_ENVIRONMENT", "").lower() != "development"
-            or os.environ.get("WEB_COOKIE_MODE", "").lower() != "public-http"):
-        raise DemoError("normal staging app requires WEB_ENVIRONMENT=development and WEB_COOKIE_MODE=public-http")
     bind = os.environ.get("API_HOST", PUBLIC_IP)
     if bind not in {PUBLIC_IP, "0.0.0.0"} or os.environ.get("API_PORT", "7000") != "7000":
         raise DemoError("API_HOST or API_PORT does not match the staging demo listener")

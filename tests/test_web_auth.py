@@ -1,8 +1,10 @@
 """Signed browser sessions against real FastAPI routes and isolated user records."""
 from contextlib import asynccontextmanager
+from stat import S_IMODE
 
 import pytest
 from fastapi.testclient import TestClient
+from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 import main
 import web_auth
@@ -60,13 +62,14 @@ class FakeJobManager:
 
 
 @pytest.fixture
-def setup(monkeypatch):
+def setup(monkeypatch, tmp_path):
     db = FakeDatabase()
-    monkeypatch.setenv("WEB_ENVIRONMENT", "development")
-    monkeypatch.setenv("WEB_COOKIE_MODE", "local-http")
-    monkeypatch.setenv("WEB_PUBLIC_ORIGIN", "http://localhost:8000")
+    for key in ("WEB_PUBLIC_ORIGIN", "WEB_ENVIRONMENT", "WEB_COOKIE_MODE", "WEB_SESSION_SECRET"):
+        monkeypatch.delenv(key, raising=False)
     monkeypatch.setenv("WEB_SESSION_SECONDS", "900")
-    monkeypatch.setenv("WEB_SESSION_SECRET", "test-only-secret-" + "x" * 48)
+    monkeypatch.setattr(web_auth, "SESSION_KEY_PATH", tmp_path / "storage" / "web-session.key")
+    web_auth.session_secret.cache_clear()
+    web_auth.validate_config()
     monkeypatch.setattr(main, "db_manager", db)
     monkeypatch.setattr(main, "blocking_runner", FakeRunner())
     monkeypatch.setattr(main, "authentication_service", FakeAuthentication())
@@ -77,11 +80,12 @@ def setup(monkeypatch):
     async def isolated_lifespan(app):
         yield
     monkeypatch.setattr(main.app.router, "lifespan_context", isolated_lifespan)
-    return db
+    yield db
+    web_auth.session_secret.cache_clear()
 
 
-def login(client, username):
-    response = client.post("/api/login", json={"username": username, "password": "secret"})
+def login(client, username, **kwargs):
+    response = client.post("/api/login", json={"username": username, "password": "secret"}, **kwargs)
     assert response.status_code == 200
     return response
 
@@ -108,7 +112,7 @@ def test_unauthenticated_web_routes_and_separate_contracts(setup):
 
 def test_two_users_redaction_ownership_and_csrf(setup):
     with TestClient(main.app, raise_server_exceptions=False) as alice, TestClient(main.app, raise_server_exceptions=False) as bob:
-        response = login(alice, "alice")
+        response = login(alice, "alice", headers={"Origin": "https://other.example"})
         assert response.json() == {"success": True, "landing_path": "/app", "user": {
             "id": 1, "username": "alice", "display_name": "Alice", "role": "user",
             "permissions": ["chat", "documents", "downloads", "feedback", "ocr", "sessions"],
@@ -137,9 +141,7 @@ def test_two_users_redaction_ownership_and_csrf(setup):
         assert alice.post("/api/query", json={"query": "hello", "session_id": 20}, headers=csrf(alice)).status_code == 404
         assert alice.post("/api/sessions", json={}).status_code == 403
         assert alice.post("/api/sessions", json={}, headers={"X-CSRF-Token": "wrong"}).status_code == 403
-        assert alice.post("/api/sessions", json={}, headers=csrf(alice)).status_code != 403
-        assert alice.post("/api/login", json={"username": "alice", "password": "secret"},
-                          headers={"Origin": "https://other.example"}).status_code == 403
+        assert alice.post("/api/sessions", json={}, headers={**csrf(alice), "Origin": "https://other.example"}).status_code != 403
         setup.users[1]["role"] = "admin"
         setup.users[2]["role"] = "admin"
         job_access = job_access_token("test-job", 1)
@@ -185,25 +187,49 @@ def test_expiry_inactive_user_logout_and_copied_cookie_limit(setup, monkeypatch)
         assert client.get("/app", follow_redirects=False).status_code == 303
 
 
-def test_tamper_secret_and_cookie_configuration(setup, monkeypatch):
+def test_tamper_and_persistent_signing_key(setup):
     with TestClient(main.app, raise_server_exceptions=False) as client:
         login(client, "alice")
         token = client.cookies[SESSION_COOKIE]
         client.cookies.set(SESSION_COOKIE, token[:-1] + ("A" if token[-1] != "A" else "B"))
         assert client.get("/api/auth/me").status_code == 401
         client.cookies.set(SESSION_COOKIE, token)
-        monkeypatch.setenv("WEB_SESSION_SECRET", "rotated-secret-" + "z" * 48)
+        key_path = web_auth.SESSION_KEY_PATH
+        assert S_IMODE(key_path.stat().st_mode) == 0o600
+        # Simulate a worker restarting and loading the existing file.
+        web_auth.session_secret.cache_clear()
+        assert client.get("/api/auth/me").status_code == 200
+        key_path.write_bytes(b"z" * 32)
+        web_auth.session_secret.cache_clear()
         assert client.get("/api/auth/me").status_code == 401
-    monkeypatch.setenv("WEB_ENVIRONMENT", "production")
-    monkeypatch.setenv("WEB_COOKIE_MODE", "local-http")
-    with pytest.raises(RuntimeError):
-        web_auth.cookie_secure()
-    monkeypatch.setenv("WEB_COOKIE_MODE", "https")
-    monkeypatch.setenv("WEB_PUBLIC_ORIGIN", "http://insecure.example")
-    with pytest.raises(RuntimeError):
-        web_auth.cookie_secure()
-    monkeypatch.setenv("WEB_PUBLIC_ORIGIN", "https://ragbot.example")
-    assert web_auth.cookie_secure() is True
+
+
+@pytest.mark.parametrize("scheme", ["http", "https"])
+def test_cookie_security_follows_the_request_scheme(setup, scheme):
+    with TestClient(main.app, base_url=f"{scheme}://chat.example.test") as client:
+        response = login(client, "alice")
+        cookies = response.headers.get_list("set-cookie")
+        assert len(cookies) == 2
+        assert all(("; Secure" in cookie) == (scheme == "https") for cookie in cookies)
+        assert all("; SameSite=strict" in cookie for cookie in cookies)
+        response = client.post("/api/auth/logout", headers=csrf(client))
+        assert response.status_code == 200
+        assert SESSION_COOKIE not in client.cookies
+
+
+def test_tls_termination_sets_secure_cookies_for_trusted_proxy(setup):
+    app = ProxyHeadersMiddleware(main.app, trusted_hosts=["127.0.0.1"])
+    for address, secure in (("127.0.0.1", True), ("192.0.2.10", False)):
+        with TestClient(app, client=(address, 50000)) as client:
+            response = login(client, "alice", headers={"X-Forwarded-Proto": "https"})
+            assert all(("; Secure" in cookie) == secure for cookie in response.headers.get_list("set-cookie"))
+
+
+def test_login_rejects_body_without_json_content_type(setup):
+    with TestClient(main.app) as client:
+        response = client.post("/api/login", content=b'{"username":"alice","password":"secret"}')
+        assert response.status_code in {415, 422}
+        assert SESSION_COOKIE not in client.cookies
 
 
 @pytest.mark.parametrize("value, expected", [

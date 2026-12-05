@@ -315,9 +315,8 @@ class ContextAndConfigTests(unittest.IsolatedAsyncioTestCase):
                 load_logging_settings()
         for environment, expected in (
             ({"ENVIRONMENT": "fallback"}, "fallback"),
-            ({"ENVIRONMENT": "fallback", "WEB_ENVIRONMENT": "web"}, "web"),
-            ({"ENVIRONMENT": "fallback", "WEB_ENVIRONMENT": "web",
-              "LOG_ENVIRONMENT": "production"}, "production"),
+            ({"ENVIRONMENT": "fallback", "WEB_ENVIRONMENT": "web"}, "fallback"),
+            ({"ENVIRONMENT": "fallback", "LOG_ENVIRONMENT": "production"}, "production"),
         ):
             with mock.patch.dict(os.environ, environment, clear=True):
                 self.assertEqual(load_logging_settings().environment, expected)
