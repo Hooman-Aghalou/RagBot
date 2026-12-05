@@ -134,17 +134,14 @@ async function harness(dictation) {
   const state = {
     failure: null, createFailure: false, permissionRequests: 0,
     getPermission: async () => media.makeStream(),
-    health: dictation?.health ?? (async () => response({status: 'ok', model_loaded: true})),
     transcribe: async () => response({text: 'پرسش بانکی', audio_duration_sec: 15.3, used_vad: false}),
   };
   const fetch = async (url, options={}) => {
     const speechOrigin = mic?.dataset.asrOrigin;
     const speechBase = speechOrigin === '/' ? '' : speechOrigin;
-    const healthUrl = speechOrigin === '/' ? '/api/asr/health' : speechBase + '/api/health';
-    if (speechOrigin && (url === healthUrl || url === speechBase + '/api/asr/only')) {
+    if (speechOrigin && url === speechBase + '/api/asr/only') {
       provider.push({url, options});
-      const handler = url.endsWith('/health') ? state.health : state.transcribe;
-      return handler(options);
+      return state.transcribe(options);
     }
     const body = typeof options.body === 'string' ? JSON.parse(options.body) : options.body ?? null;
     requests.push({url, options, body});
@@ -302,15 +299,14 @@ test('relayed ASR uses the chatbot session and CSRF transport', async () => {
   await startRecording(h);
   h.stop.click();
   await tick();
-  const [health, upload] = h.provider;
-  assert.equal(health.url, '/api/asr/health');
+  const [upload] = h.provider;
   assert.equal(upload.url, '/api/asr/only');
   assert.equal(upload.options.credentials, 'same-origin');
   assert.equal(upload.options.headers.get('X-CSRF-Token'), 'test-only-csrf');
   assert.equal(h.Chat.textarea.value, 'پرسش بانکی');
 });
 
-test('readiness and composer lock gate recording; Persian text is editable before the ordinary send', async () => {
+test('composer lock gates recording; Persian text is editable before the ordinary send', async () => {
   const h = await harness({supportedType: 'audio/mp4'});
   assert.equal(h.mic.disabled, true);
   assert.equal(h.actions.firstChild.id, 'uploadFileBtn');
@@ -335,8 +331,7 @@ test('readiness and composer lock gate recording; Persian text is editable befor
   assert.equal(h.Chat.textarea.value, 'پیش‌نویس و ادامه پرسش بانکی <b>متن</b>');
   assert.equal(h.status.textContent, 'dictation_added');
   assert.equal(h.requests.filter(r => r.url === '/api/query/stream').length, 0);
-  const [health, upload] = h.provider;
-  assert.equal(health.url, asrOrigin + '/api/health');
+  const [upload] = h.provider;
   assert.equal(upload.url, asrOrigin + '/api/asr/only');
   assert.equal(upload.options.method, 'POST');
   assert.deepEqual([...upload.options.body.keys()], ['file']);
@@ -390,36 +385,25 @@ test('blank, insecure and incompatible configurations leave typed chat and paper
   }
 });
 
-test('readiness recovers without reload and skips polling while hidden', async () => {
-  const h = await harness({health: hangingRequest});
-  h.select('NegahBoom_FAQ');
-  await h.clock.advance(3_000);
-  assert.equal(h.provider[0].options.signal.aborted, true);
-  assert.equal(h.mic.disabled, true);
-  for (const malformed of [
-    () => response({status: 'ok', model_loaded: true}, 503),
-    () => response({status: 'ok', model_loaded: 'true'}),
-    () => response({status: 'loading', model_loaded: false}),
-    () => new Response('<html>not a health response</html>'),
-  ]) {
-    h.state.health = malformed;
-    await h.clock.advance(30_000);
+test('microphone availability uses the composer lock without probing ASR', async () => {
+  for (const origin of ['/', asrOrigin]) {
+    const h = await harness({origin});
+    assert.equal(h.mic.disabled, true);
+    h.select('NegahBoom_FAQ');
+    assert.equal(h.mic.disabled, false);
+    await h.clock.advance(60_000);
+    h.document.visibilityState = 'hidden';
+    h.document.dispatchEvent(new Event('visibilitychange'));
+    h.document.visibilityState = 'visible';
+    h.document.dispatchEvent(new Event('visibilitychange'));
+    await tick();
+    assert.equal(h.mic.disabled, false);
+    assert.deepEqual(h.provider, []);
+    assert.deepEqual(h.requests.filter(r => r.url.includes('/api/health') || r.url.includes('/api/asr/')), []);
+    h.Chat.selectedDocs.length = 0;
+    h.Chat._updateLockState();
     assert.equal(h.mic.disabled, true);
   }
-  const probes = h.provider.length;
-  h.document.visibilityState = 'hidden';
-  h.document.dispatchEvent(new Event('visibilitychange'));
-  h.state.health = () => new Response(null, {status: 204});
-  await h.clock.advance(60_000);
-  assert.equal(h.provider.length, probes);
-  h.document.visibilityState = 'visible';
-  h.document.dispatchEvent(new Event('visibilitychange'));
-  await tick();
-  assert.equal(h.mic.disabled, false);
-  assert.equal(h.provider.length, probes + 1);
-  h.Chat.selectedDocs.length = 0;
-  h.Chat._updateLockState();
-  assert.equal(h.mic.disabled, true);
 });
 
 test('transcription timeout, HTTP failures and empty results preserve the draft without retry or logout', async () => {
@@ -431,6 +415,7 @@ test('transcription timeout, HTTP failures and empty results preserve the draft 
     [() => response({detail: 'private'}, 429), 'dictation_busy'],
     [() => response({detail: 'private'}, 401), 'dictation_error'],
     [() => response({detail: 'private'}, 500), 'dictation_error'],
+    [() => response({detail: 'unavailable'}, 503), 'dictation_error'],
     [() => response({segments: [{text: 'نادیده'}]}), 'dictation_error'],
     [() => response({text: '  '}), 'dictation_empty'],
   ]) {

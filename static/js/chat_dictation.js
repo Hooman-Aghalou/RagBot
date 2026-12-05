@@ -2,7 +2,6 @@ class ChatDictation {
   // Keep provider traffic out of the RagBot CSRF and session-expiration transport.
   static #fetch = window.fetch.bind(window);
   static #sampleRate = 16_000;
-  static #healthInterval = 30_000;
   static #recordingLimit = 45_000;
   static #recordingFinalizeTimeout = 3_000;
   static #microphoneErrors = new Map([
@@ -22,10 +21,7 @@ class ChatDictation {
     this.origin = mic.dataset.asrOrigin;
     this.message = '';
     this.unavailableReason = '';
-    this.ready = false;
     this.operation = null;
-    this.healthCheck = null;
-    this.lastHealthCheck = -Infinity;
 
     window.addEventListener('languagechange', () => this.render());
     if (this.origin) {
@@ -43,80 +39,31 @@ class ChatDictation {
     this.stopButton.addEventListener('click', () => this.stop());
     this.cancelButton.addEventListener('click', () => this.finish('dictation_cancelled', true));
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        this.checkHealth();
-      } else if (this.operation?.phase === 'permission' || this.operation?.stream) {
+      if (document.visibilityState !== 'visible' &&
+          (this.operation?.phase === 'permission' || this.operation?.stream)) {
         this.cancel();
       }
     });
-    window.addEventListener('pagehide', () => {
-      this.cancel();
-      this.healthCheck?.abort();
-      this.healthCheck = null;
-      this.ready = false;
-      this.render();
-      clearInterval(this.healthTimer);
-    });
-    window.addEventListener('pageshow', event => {
-      if (event.persisted) this.startHealthPolling();
-    });
-    this.startHealthPolling();
+    window.addEventListener('pagehide', () => this.cancel());
   }
 
-  startHealthPolling() {
-    this.lastHealthCheck = -Infinity;
-    this.checkHealth();
-    this.healthTimer = setInterval(() => this.checkHealth(), ChatDictation.#healthInterval);
-  }
-
-  async checkHealth() {
-    const now = performance.now();
-    if (document.visibilityState !== 'visible' || this.healthCheck ||
-        now - this.lastHealthCheck < ChatDictation.#healthInterval) return;
-    this.lastHealthCheck = now;
-    const controller = new AbortController();
-    this.healthCheck = controller;
-    let ready = false;
+  async uploadRecording(form, controller) {
+    const path = '/api/asr/only';
+    const timer = setTimeout(() => controller.abort(), 30_000);
     try {
-      const path = this.origin === '/' ? '/api/asr/health' : '/api/health';
-      const {data} = await this.fetchJson(path, {}, 3_000, controller, async response => {
-        const body = (await response.text()).trim();
-        if (!body) return {};
-        if (['ok', 'healthy', 'ready'].includes(body.toLowerCase())) return {status: body.toLowerCase()};
-        return JSON.parse(body);
-      });
-      ready = Boolean(data && typeof data === 'object' && !Array.isArray(data) &&
-        (!Object.hasOwn(data, 'status') || ['ok', 'healthy', 'ready'].includes(data.status) ||
-          (data.status === 'degraded' && data.model_loaded === true)) &&
-        (!Object.hasOwn(data, 'model_loaded') || data.model_loaded === true) &&
-        (!Object.hasOwn(data, 'ready') || data.ready === true));
-    } catch {
-      // Readiness is advisory. Typing and uploads remain available.
-    } finally {
-      if (this.healthCheck === controller) {
-        this.healthCheck = null;
-        this.ready = ready;
-        this.unavailableReason = ready ? '' : 'dictation_service_unavailable';
-        this.render();
-      }
-    }
-  }
-
-  async fetchJson(path, options, timeout, controller, parse = response => response.json()) {
-    const timer = setTimeout(() => controller.abort(), timeout);
-    try {
-      const localRelay = this.origin === '/';
-      const fetchRequest = localRelay ? window.fetch.bind(window) : ChatDictation.#fetch;
-      const response = await fetchRequest(localRelay ? path : this.origin + path, {
-        ...options,
-        mode: localRelay ? 'same-origin' : 'cors',
-        credentials: localRelay ? 'same-origin' : 'omit',
+      const relay = this.origin === '/';
+      const fetchRequest = relay ? window.fetch.bind(window) : ChatDictation.#fetch;
+      const response = await fetchRequest(relay ? path : this.origin + path, {
+        method: 'POST',
+        body: form,
+        mode: relay ? 'same-origin' : 'cors',
+        credentials: relay ? 'same-origin' : 'omit',
         redirect: 'error',
         cache: 'no-store',
         referrerPolicy: 'no-referrer',
         signal: controller.signal,
       });
-      const data = response.ok ? await parse(response) : null;
+      const data = response.ok ? await response.json() : null;
       if (controller.signal.aborted) throw controller.signal.reason;
       return {status: response.status, data};
     } finally {
@@ -126,13 +73,13 @@ class ChatDictation {
 
   render() {
     const phase = this.operation?.phase;
-    this.mic.disabled = !this.ready || this.chat.isLocked || this.chat.isSending || Boolean(phase);
+    this.mic.disabled = !this.mimeType || this.chat.isLocked || this.chat.isSending || Boolean(phase);
     this.mic.dataset.phase = phase || '';
     this.mic.setAttribute('aria-busy', String(phase === 'transcribing'));
     this.stopButton.hidden = phase !== 'recording';
     this.cancelButton.hidden = !phase;
     const label = I18N.t(this.chat.isLocked && this.origin ? 'lock_placeholder' :
-      this.ready ? 'dictation_start' : 'dictation_unavailable');
+      this.mimeType ? 'dictation_start' : 'dictation_unavailable');
     this.mic.setAttribute('aria-label', label);
     this.mic.title = label;
     const reason = this.message || (this.chat.isLocked ? '' : this.unavailableReason);
@@ -271,7 +218,7 @@ class ChatDictation {
     const controller = new AbortController();
     operation.controller = controller;
     try {
-      const {status, data} = await this.fetchJson('/api/asr/only', {method: 'POST', body: form}, 30_000, controller);
+      const {status, data} = await this.uploadRecording(form, controller);
       if (this.operation !== operation) return;
       const transcript = typeof data?.text === 'string' ? data.text.trim() : '';
       if (status === 429) {

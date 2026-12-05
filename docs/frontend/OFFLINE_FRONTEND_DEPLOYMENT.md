@@ -157,10 +157,9 @@ microphone access.
 
 For a non-loopback HTTPS `ASR_URL`, the browser connects directly. The ASR deployment
 must allow the RagBot web origin via CORS on
-`GET /api/health` and `POST /api/asr/only`, including error responses.
-Dictation sends a 16 kHz mono WAV recording as the multipart `file` and uses the
-returned `text`. Dictation remains available when ASR health is `degraded` and
-`model_loaded` is true.
+`POST /api/asr/only`, including error responses. Dictation sends a 16 kHz mono
+WAV recording as the multipart `file` and uses the returned `text`. The
+composer contacts ASR when it submits a recording.
 Direct ASR requests omit credentials. If the deployment applies a CSP, allow the
 browser-facing ASR origin in `connect-src`. Microphone access requires a secure
 chat page, such as HTTPS or a supported localhost development origin.
